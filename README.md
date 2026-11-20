@@ -18,7 +18,7 @@ Each person signs in with their email and a password and gets their own board, s
 
 1. Create a free account and a new project at supabase.com.
 2. In the project, open **SQL Editor**, paste all of `supabase/schema.sql`, and run it.
-3. Tell Supabase where the app lives, so links in its emails open the app. Under **Authentication > URL Configuration**, set **Site URL** to the GitHub Pages address (see below), for example `https://<your-username>.github.io/weekly-goal-tile-app/`.
+3. Tell Supabase where the app lives, so links in its emails open the app. Under **Authentication > URL Configuration**, set **Site URL** to the app's Render address (see below), for example `https://<your-site-name>.onrender.com/`.
 4. Choose whether new accounts must confirm their email. This is the **Confirm email** switch in the Email sign-in settings (under **Authentication**). The app works either way:
    - **On (recommended):** after creating an account, the person taps a link in an email before they can sign in. This catches mistyped addresses.
    - **Off:** the account works straight away, and nothing is emailed until someone resets a password.
@@ -34,12 +34,12 @@ Until those two values are filled in, the app works on one device only and saves
 
 Sign-in uses Supabase's standard emails (confirm your address, reset your password) without changing their templates, so no custom email setup is needed.
 
-## Host it with GitHub Pages
+## Host it on Render
 
-1. In this repository on GitHub, open **Settings > Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Choose the `main` branch and the `/ (root)` folder, then **Save**.
-4. After a minute or two the site is live at `https://<your-username>.github.io/weekly-goal-tile-app/`.
+1. At render.com, create a **Static Site** and connect it to this GitHub repository.
+2. Choose the `main` branch. Leave the build command empty and set the publish directory to `.` (the repository root).
+3. Render gives the site an address like `https://<your-site-name>.onrender.com/`.
+4. Render redeploys automatically whenever `main` changes, so shipping a change means updating `main`.
 
 ## Add it to an iPhone home screen
 
@@ -60,7 +60,7 @@ Links in Supabase's emails open in Safari, not the home screen app. After confir
 
 ## The claude.ai version
 
-The artifact on claude.ai is the same app. claude.ai does not let artifacts connect to outside services such as Supabase, so it syncs through claude.ai's own storage instead, and it doesn't work offline. Each person who opens it gets their own private board. People need Contributor access or higher to save; anyone with less access can still use it, but their changes stay in their own browser. The artifact and the GitHub Pages site do not share data.
+The artifact on claude.ai is the same app. claude.ai does not let artifacts connect to outside services such as Supabase, so it syncs through claude.ai's own storage instead, and it doesn't work offline. Each person who opens it gets their own private board. People need Contributor access or higher to save; anyone with less access can still use it, but their changes stay in their own browser. The artifact and the Render site do not share data.
 
 To update the artifact after changing `index.html`, run `python3 tools/build_artifact.py` and republish `artifact/tile-week.html`.
 

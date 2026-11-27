@@ -302,6 +302,12 @@ html{overflow-x:hidden;overflow-x:clip}
 .rrep .rh b{font-size:15px}
 .rdot{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);flex:none}
 .rf{font-size:12px;color:var(--muted)}
+.rs.arch{background:var(--line);color:var(--ink)}
+.rrep.archived .rchart{opacity:.55}
+.arch-lab{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);padding-top:8px;border-top:1px dashed var(--line);margin-top:2px}
+.tile.archived{background:var(--surface)!important;border:1.5px dashed var(--muted)!important;color:var(--muted)!important;box-shadow:none!important;background-image:none!important}
+.tile.archived .tn{color:var(--muted)!important}
+.tile.archived .tp{color:var(--accent)!important;font-size:12px!important;font-weight:700}
 .rs{margin-left:auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
 .rs.ok{background:var(--good-soft, #DFF1DA);color:var(--good)}
 .rs.due{background:#FFE7A8;color:#4A3500}
@@ -804,6 +810,7 @@ try { const l = JSON.parse(localStorage.getItem('tw2:lib')), k = (l && l.look) |
     <p class="err" id="tErr" role="alert" hidden></p>
     <div class="actions">
       <button class="btn danger" id="tDel" type="button">Delete tile</button>
+      <button class="btn" id="tArch" type="button">Archive</button>
       <div class="right">
         <button class="btn" type="button" data-close>Cancel</button>
         <button class="btn primary" type="submit">Save</button>
@@ -957,8 +964,8 @@ const lookId = k => k === 'brown' || k === 'riviera' ? 'cobalt' : k;
 // How the tile tray is ordered. Saved with the tiles, so every device shows the same order.
 const SORTS = { added: 'Order added', color: 'Colour', 'points-desc': 'Most points', 'points-asc': 'Fewest points' };
 const byName = (a, b) => a.name.localeCompare(b.name);
-function sortedTiles() {
-  const t = [...lib.tiles];
+function sortedTiles(archived = false) {
+  const t = lib.tiles.filter(x => !x.archived === !archived);
   if (lib.sort === 'points-desc') t.sort((a, b) => b.points - a.points || byName(a, b));
   if (lib.sort === 'points-asc') t.sort((a, b) => a.points - b.points || byName(a, b));
   // Colours in the colour picker's order, all in one grid.
@@ -1129,25 +1136,29 @@ function countedDays(tileId, from, to) {
 // made, or the day it was given a target. Tiles from before that date was kept count from this release.
 const TARGET_START_FALLBACK = '2026-10-23';
 const targetStart = t => typeof t.since === 'string' && /^\d{4}-\d\d-\d\d$/.test(t.since) ? t.since : TARGET_START_FALLBACK;
+// A tile restored from the archive starts afresh: from the day it came back it counts as never done.
+const freshFrom = (t, last, date) => typeof t.restored === 'string' && /^\d{4}-\d\d-\d\d$/.test(t.restored) && t.restored <= date && (!last || last < t.restored) ? t.restored : null;
 // What a tile earns if done on a given day: full points unless it was late by then (rest days earn in full).
 // A tile never done before gets one full period from its start before it counts as late.
 function pointsOn(t, date) {
   const every = t.every | 0;
   if (!every || restOn(date)) return t.points;
   const before = doneDates(t.id).filter(d => d < date);
-  if (!before.length) return latePoints(t.points, countedDays(t.id, targetStart(t), date) - every);
+  const fresh = freshFrom(t, before[before.length - 1], date);
+  if (!before.length || fresh) return latePoints(t.points, countedDays(t.id, fresh || targetStart(t), date) - every);
   return latePoints(t.points, countedDays(t.id, before[before.length - 1], date) - every);
 }
 // A tile with "every N days" is due when N counted days have passed since it was last done, overdue after that.
 function tileDue(t) {
   const every = t.every | 0;
-  if (!every) return null;
+  if (!every || t.archived) return null;
   if (resting()) return { state: 'rest', label: 'Paused', text: 'paused while resting' };
   const dates = doneDates(t.id), today = iso(new Date());
   const delayed = Object.values(P).some(p => !p.deleted && isDelay(p) && p.tileId === t.id && iso(addDays(fromIso(p.week), p.day)) === today);
-  // Never done: due from its start, and late once a full period has passed without it.
-  if (!dates.length) {
-    const n = countedDays(t.id, targetStart(t), today);
+  // Never done (or restored since): due from its start, and late once a full period has passed without it.
+  const fresh = freshFrom(t, dates[dates.length - 1], today);
+  if (!dates.length || fresh) {
+    const n = countedDays(t.id, fresh || targetStart(t), today);
     if (n <= every) return delayed ? { state: 'ok', next: 1 } : { state: 'due', label: 'Due', text: 'not done yet', worth: t.points, fresh: true };
     const late = n - every;
     return { state: 'late', late, label: `${late}d late`, text: `${late} day${late === 1 ? '' : 's'} overdue`, worth: latePoints(t.points, late), delayed };
@@ -1450,13 +1461,16 @@ function renderTray(count) {
   // In the Windows looks this is drawn as a Minimise / Restore button, like the treat bank's.
   const hideBtn = `<button class="link tray-min" data-act="collapse" type="button" aria-expanded="${!collapsed}" aria-label="${collapsed ? 'Show tiles' : 'Minimise tiles'}"><span class="txt">${collapsed ? 'Show tiles ▴' : 'Hide ▾'}</span></button>`;
   const sortBtn = `<label class="link sortbtn"><span>Sort: ${SORTS[lib.sort]}</span><select id="sortSel" aria-label="Sort tiles">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}"${k === lib.sort ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
-  if (collapsed) head.innerHTML = `<span class="hint">${lib.tiles.length} tiles</span><span class="btns">${hideBtn}</span>`;
+  if (collapsed) head.innerHTML = `<span class="hint">${sortedTiles().length} tiles</span><span class="btns">${hideBtn}</span>`;
   else if (editMode) head.innerHTML = `<span class="hint">Tap a tile to change its name, points or colour</span><span class="btns">${editBtn}</span>`;
   else if (sel) head.innerHTML = `<span class="hint">Tap a day to add <b>${esc(sel.name)}</b></span><span class="btns"><button class="link" data-act="edit" type="button">Edit</button><button class="link" data-act="cancel" type="button">Done</button></span>`;
   else if (full) head.innerHTML = `<span class="hint">Weekly limit reached (${lib.limit} tiles)</span><span class="btns"><button class="link" data-act="settings" type="button">Change limit</button>${sortBtn}${editBtn}${hideBtn}</span>`;
   else head.innerHTML = `<span class="hint"></span><span class="btns">${sortBtn}${editBtn}${hideBtn}</span>`;
   const tileBtn = t => { const d = tileDue(t); return `<button type="button" class="tile cc${t.color|0}${t.id === selectedTile ? ' selected' : ''}" data-tile="${esc(t.id)}">${d && (d.state === 'due' || d.state === 'late') ? `<span class="due ${d.state}">${esc(d.label)}</span>` : ''}<span class="pen">Edit</span><span class="tn">${esc(t.name)}</span><span class="tp">${d && d.state === 'late' && d.worth < t.points ? `<s>${t.points}</s>${d.worth}` : t.points}<small>pts</small></span></button>`; };
-  $('#tiles').innerHTML = sortedTiles().map(tileBtn).join('') + `<button type="button" class="tile add" data-act="new"><span class="plus">+</span>New tile</button>`;
+  // Archived tiles only show while editing, below the rest; tapping one restores it.
+  const arch = editMode ? sortedTiles(true) : [];
+  $('#tiles').innerHTML = sortedTiles().map(tileBtn).join('') + `<button type="button" class="tile add" data-act="new"><span class="plus">+</span>New tile</button>`
+    + (arch.length ? `<div class="arch-lab">Archived · tap to restore</div>` + arch.map(t => `<button type="button" class="tile archived" data-restore="${esc(t.id)}" aria-label="Restore ${esc(t.name)}"><span class="tn">${esc(t.name)}</span><span class="tp">Restore</span></button>`).join('') : '');
 }
 
 /* ---------- actions ---------- */
@@ -1876,6 +1890,8 @@ tilesEl.addEventListener('click', e => {
   if (suppressClick) { suppressClick = false; return; }
   const t = e.target.closest('.tile[data-tile]');
   if (t && editMode) { openTile(t.dataset.tile); return; }
+  const r = e.target.closest('[data-restore]');
+  if (r) { restoreTile(r.dataset.restore); return; }
   if (t) { selectedTile = selectedTile === t.dataset.tile ? null : t.dataset.tile; openChip = null; render(); return; }
   if (e.target.closest('[data-act="new"]')) openTile(null);
 });
@@ -1982,6 +1998,7 @@ function openTile(id) {
   $('#tNote').hidden = !t; showTileErr('');
   tileColor = t ? (t.color | 0) : lib.tiles.length % 6;
   renderSwatches();
+  $('#tArch').hidden = !t;
   delArmed = false; const del = $('#tDel'); del.hidden = !t; del.classList.remove('confirm'); del.textContent = 'Delete tile';
   $('#tileDlg').showModal();
 }
@@ -2013,6 +2030,19 @@ $('#tDel').addEventListener('click', () => {
   if (selectedTile === editingTile) selectedTile = null;
   $('#tileDlg').close(); saveLib(); toast('Tile deleted');
 });
+// Archiving hides a tile from the board and the Due list but keeps it, and its history, to bring back later.
+$('#tArch').addEventListener('click', () => {
+  const t = lib.tiles.find(x => x.id === editingTile); if (!t) return;
+  lib.tiles = lib.tiles.map(x => x.id === t.id ? { ...x, archived: true } : x);
+  if (selectedTile === t.id) selectedTile = null;
+  $('#tileDlg').close(); saveLib(); toast(`${t.name} archived. Restore it in Edit tiles.`);
+});
+function restoreTile(id) {
+  const t = lib.tiles.find(x => x.id === id); if (!t) return;
+  const { archived, ...rest } = t;
+  lib.tiles = lib.tiles.map(x => x.id === id ? { ...rest, restored: iso(new Date()) } : x);
+  saveLib(); toast(`${t.name} restored`);
+}
 
 // Rewards editor
 let draftRewards = [];
@@ -2152,7 +2182,7 @@ function renderReport() {
   const weeks = [...Array(REP_WEEKS)].map((_, i) => iso(weekStartDate(i - REP_WEEKS + 1)));
   const thisWeek = weeks[REP_WEEKS - 1], first4 = weeks[REP_WEEKS - 4];
   $('#repLead').textContent = lib.tiles.length ? `Times done, up to today. Bars show the last ${REP_WEEKS} weeks; tap one for its number.` : 'Add some tiles and place them on days to see how often you do them.';
-  $('#repList').innerHTML = lib.tiles.map(t => {
+  $('#repList').innerHTML = [...lib.tiles.filter(t => !t.archived), ...lib.tiles.filter(t => t.archived)].map(t => {
     const placed = Object.values(P).filter(p => !p.deleted && p.kind === 'tile' && p.tileId === t.id);
     const dates = doneDates(t.id);
     const perWeek = weeks.map(w => placed.filter(p => p.week === w && iso(addDays(fromIso(p.week), p.day)) <= iso(new Date())).length);
@@ -2171,8 +2201,8 @@ function renderReport() {
     const ty = H - target / max * (H - 4);
     const first = fromIso(weeks[0]);
     const status = !d ? '' : d.state === 'rest' ? `<span class="rs rest">paused while resting</span>` : d.state === 'ok' ? `<span class="rs ok">next in ${d.next} day${d.next === 1 ? '' : 's'}</span>` : `<span class="rs ${d.state}">${esc(d.text)}</span>`;
-    return `<div class="rrep">
-      <div class="rh"><span class="rdot cc${t.color | 0}" aria-hidden="true"></span><b>${esc(t.name)}</b>${t.every ? `<span class="rf">every ${t.every} day${t.every === 1 ? '' : 's'}</span>` : ''}${status}</div>
+    return `<div class="rrep${t.archived ? ' archived' : ''}">
+      <div class="rh"><span class="rdot cc${t.color | 0}" aria-hidden="true"></span><b>${esc(t.name)}</b>${t.every ? `<span class="rf">every ${t.every} day${t.every === 1 ? '' : 's'}</span>` : ''}${t.archived ? `<span class="rs arch">Archived</span>` : status}</div>
       <dl class="rstats"><div><dt>This week</dt><dd>${thisCount}</dd></div><div><dt>Last 4 weeks</dt><dd>${last4}</dd></div><div><dt>All time</dt><dd>${dates.length}</dd></div><div><dt>Per week</dt><dd>${avg ? avg.toFixed(1) : '0'}</dd></div></dl>
       <svg class="rchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(t.name)}: ${perWeek.join(', ')} times in each of the last ${REP_WEEKS} weeks">${bars}${target ? `<line class="tgt" x1="0" x2="${W}" y1="${ty}" y2="${ty}"/>` : ''}</svg>
       <div class="raxis"><span>${first.getDate()} ${MONTHS[first.getMonth()]}</span><span class="rcap" aria-live="polite">${target ? `dashed line: ${target % 1 ? target.toFixed(1) : target}× a week` : ''}</span><span>this week</span></div>

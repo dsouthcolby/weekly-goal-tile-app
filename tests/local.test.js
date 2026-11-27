@@ -228,6 +228,43 @@ module.exports = async function run() {
     noErrors(p);
   });
 
+  await r.step('archiving hides a tile from the board and Due list, keeps its history, and lists it last in Report', async () => {
+    // Physio is 1 day late; archive it from its Edit screen.
+    const p = await fresh(board({ tiles: [T.physio, T.walk] }, [place(T.physio, WEEK, 1, { id: 'phy1' })]));
+    assert.match(await dueText(p), /Physio/);
+    await p.click('[data-act="editmode"]'); await p.click('.tile[data-tile="phy"]');
+    await p.click('#tArch'); await p.waitForTimeout(150);
+    assert.match(await p.textContent('#toast'), /Physio archived/);
+    assert.strictEqual((await libNow(p)).tiles.find(t => t.id === 'phy').archived, true);
+    assert.strictEqual(await p.locator('.tile[data-tile="phy"]').count(), 0, 'not on the board');
+    assert.strictEqual(await p.locator('[data-restore="phy"]').count(), 1, 'listed while editing');
+    assert.doesNotMatch(await dueText(p), /Physio/);
+    assert.strictEqual(await p.locator('.chip[data-item="phy1"]').count(), 1, 'past placement stays');
+    await p.click('[data-act="editmode"]'); await p.waitForTimeout(100);
+    assert.strictEqual(await p.locator('[data-restore]').count(), 0, 'archived tiles hidden when not editing');
+    await p.click('#repBtn'); await p.waitForTimeout(150);
+    const names = await p.$$eval('#repList .rrep .rh b', bs => bs.map(x => x.textContent));
+    assert.deepStrictEqual(names, ['Walk', 'Physio']);
+    assert.match(await p.textContent('#repList .rrep.archived .rh'), /Physio.*Archived/);
+    noErrors(p);
+  });
+
+  await r.step('a restored tile comes back with a fresh start, not late', async () => {
+    // Physio (every 2 days) was last done 10 days ago and archived since.
+    const old = iso(addDays(TODAY, -10)), wk = weekOf(-1);
+    const day = Math.round((new Date(old) - new Date(wk)) / 864e5);
+    const p = await fresh(board({ tiles: [{ ...T.physio, archived: true }] }, [place(T.physio, wk, day)]));
+    assert.strictEqual(await p.locator('.tile[data-tile="phy"]').count(), 0);
+    await p.click('[data-act="editmode"]'); await p.click('[data-restore="phy"]'); await p.waitForTimeout(150);
+    assert.match(await p.textContent('#toast'), /Physio restored/);
+    const t = (await libNow(p)).tiles.find(x => x.id === 'phy');
+    assert.strictEqual(t.archived, undefined); assert.strictEqual(t.restored, iso(TODAY));
+    assert.match(await dueText(p), /Due\s*Physio\s*15 pts/);
+    await p.click('[data-act="editmode"]');
+    assert.match(await addTile(p, 'Physio', TODAY_IDX), /\+15/);
+    noErrors(p);
+  });
+
   await r.step('looks: each applies, no animated bubbles anywhere, and old Simple brown/Riviera boards become Cobalt', async () => {
     const p = await fresh(board({ tiles: [T.pilates] }));
     for (const k of ['classic', 'y2k', 'cobalt', 'xp']) {

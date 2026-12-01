@@ -265,6 +265,74 @@ module.exports = async function run() {
     noErrors(p);
   });
 
+  await r.step('Report view: by colour adds up tiles of one colour, sorts, changes weeks, lists, hides archived, and remembers', async () => {
+    // Pilates and Physio share colour 0; Walk is colour 1; Ten (colour 2) is archived.
+    const pil = { ...T.pilates, color: 0 }, phy = { ...T.physio, color: 0 }, ten = { ...T.ten, archived: true };
+    const p = await fresh(board({ tiles: [pil, T.walk, phy, ten] }, [
+      place(pil, WEEK, 0), place(phy, WEEK, 1), place(phy, weekOf(-1), 2), place(T.walk, WEEK, 2), place(ten, weekOf(-2), 1),
+      place(T.walk, weekOf(-20), 1)]));
+    await p.click('#repBtn'); await p.waitForTimeout(150);
+    const names = () => p.$$eval('#repList .rrep .rh b', bs => bs.map(x => x.textContent));
+    assert.deepStrictEqual(await names(), ['Pilates', 'Walk', 'Physio', 'Ten'], 'tile order, archived last');
+    assert.strictEqual(await p.locator('#repList .rrep').first().locator('.rb').count(), 12);
+    await p.selectOption('#rvBy', 'colour'); await p.waitForTimeout(100);
+    assert.deepStrictEqual(await names(), ['Pilates, Physio', 'Walk', 'Ten']);
+    const card = p.locator('#repList .rrep').first();
+    assert.strictEqual(await card.locator('.rf').textContent(), '2 tiles');
+    assert.strictEqual(await card.locator('.rs.pts').textContent(), '50 pts', 'combined points: 20 + 15 + 15');
+    assert.deepStrictEqual(await card.locator('.rstats dd').allTextContents(), ['2', '3', '3', '1.5']);
+    assert.strictEqual(await p.locator('#rvSort option[value="due"]').count(), 0, 'no Due first by colour');
+    await p.selectOption('#rvSort', 'least'); await p.waitForTimeout(100);
+    assert.deepStrictEqual(await names(), ['Walk', 'Pilates, Physio', 'Ten'], 'Walk: 1 in 12 weeks; archived stays last');
+    await p.selectOption('#rvWeeks', '26'); await p.waitForTimeout(100);
+    assert.strictEqual(await p.locator('#repList .rrep').first().locator('.rb').count(), 26);
+    assert.deepStrictEqual(await names(), ['Walk', 'Pilates, Physio', 'Ten'], 'Walk: 2 in 26 weeks, still fewest');
+    await p.click('label:has(#rvArch)'); await p.waitForTimeout(100);
+    assert.deepStrictEqual(await names(), ['Walk', 'Pilates, Physio'], 'archived hidden');
+    await p.click('label:has(#rvList)'); await p.waitForTimeout(100);
+    assert.strictEqual(await p.locator('#repList .rrep').count(), 0, 'no cards in list view');
+    const rows = await p.$$eval('#repList .rtr:not(.rth)', rs => rs.map(r => [...r.children].map(c => c.textContent).join(' ').trim()));
+    assert.deepStrictEqual(rows, ['Walk 1 2 2 0.1', 'Pilates, Physio 2 3 3 1.5']);
+    // Reopening, even after a reload, keeps the choices.
+    await p.reload(); await p.waitForSelector('.day');
+    await p.click('#repBtn'); await p.waitForTimeout(150);
+    assert.strictEqual(await p.$eval('#rvBy', e => e.value), 'colour');
+    assert.strictEqual(await p.$eval('#rvWeeks', e => e.value), '26');
+    assert.strictEqual(await p.$eval('#rvList', e => e.checked), true);
+    assert.strictEqual(await p.$eval('#rvArch', e => e.checked), false);
+    assert.strictEqual(await p.locator('#repList .rtr:not(.rth)').count(), 2);
+    noErrors(p);
+  });
+
+  await r.step('Report view: Due first puts late tiles at the top; Classic shows the controls as a dialog', async () => {
+    const p = await fresh(board({ tiles: [T.pilates, T.walk, T.physio], look: 'classic' }, [place(T.physio, WEEK, 1)]));
+    await p.click('#repBtn'); await p.waitForTimeout(150);
+    await p.selectOption('#rvSort', 'due'); await p.waitForTimeout(100);
+    assert.deepStrictEqual(await p.$$eval('#repList .rrep .rh b', bs => bs.map(x => x.textContent)), ['Physio', 'Pilates', 'Walk']);
+    assert.strictEqual(await p.$eval('#repView legend', e => getComputedStyle(e).position), 'static', 'legend shown');
+    assert.strictEqual(await p.$eval('#rvSort', e => getComputedStyle(e).opacity), '1', 'select shown, not a chip');
+    assert.strictEqual(await p.$eval('#repList .rrep', e => getComputedStyle(e).borderRadius), '0px', 'square cards');
+    noErrors(p);
+  });
+
+  await r.step('ten tile colours: the four teals can be picked, saved, and are painted in every look', async () => {
+    const p = await fresh(board({ tiles: [T.pilates] }));
+    await p.click('[data-act="editmode"]'); await p.click('.tile[data-tile="pil"]');
+    assert.strictEqual(await p.locator('#swatches .sw').count(), 10);
+    await p.click('#swatches [data-c="9"]');
+    await p.click('#tileForm button[type="submit"]'); await p.waitForTimeout(150);
+    assert.strictEqual((await libNow(p)).tiles[0].color, 9);
+    await p.click('[data-act="editmode"]');
+    for (const k of ['xp', 'classic', 'y2k', 'cobalt']) {
+      await setLook(p, k);
+      const [bg, fg] = await p.$eval('.tile[data-tile="pil"]', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+      assert.notStrictEqual(bg, 'rgba(0, 0, 0, 0)', `cc9 painted in ${k}`);
+      // The darkest teal takes white text except in Classic, whose teals are lighter.
+      assert.strictEqual(fg === 'rgb(255, 255, 255)', k !== 'classic', `${k} text ${fg} on ${bg}`);
+    }
+    noErrors(p);
+  });
+
   await r.step('looks: each applies, no animated bubbles anywhere, and old Simple brown/Riviera boards become Cobalt', async () => {
     const p = await fresh(board({ tiles: [T.pilates] }));
     for (const k of ['classic', 'y2k', 'cobalt', 'xp']) {

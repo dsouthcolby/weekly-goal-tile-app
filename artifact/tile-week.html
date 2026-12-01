@@ -11,6 +11,8 @@
   --bill:#C8E7C5; --bill-deep:#8DB894; --bill-oval:#EEF7EC; --bill-line:#3E6B4E; --coin:#F0C75E; --coin-edge:#A67C1B;
   /* Tiles: blues, greens and teals from the sky and the hill. */
   --c0:#CFE0FA; --c1:#B8D2F5; --c2:#D0EBD6; --c3:#B5DDBF; --c4:#DCE7F3; --c5:#C4E4EC; --cink:#1B1B1B;
+  /* Four teals, light to dark; the two darkest take white text. */
+  --c6:#8CCBBE; --c7:#5FAE9F; --c8:#2B6F66; --c9:#1E534D; --k8:#FFFFFF; --k9:#FFFFFF;
   --shadow:2px 3px 6px rgba(0,0,0,.28); --tray-h:230px;
   --arcade:"Press Start 2P", ui-monospace, monospace;
   /* XP used Tahoma and Trebuchet MS; iPhones have Verdana (Tahoma's wider sibling) and Trebuchet MS. */
@@ -166,6 +168,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tray.full .tiles:not(.editing) .tile[data-tile]{opacity:.45}
 .ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:var(--shadow);transform:rotate(-4deg) scale(1.05);transition:none}
 .cc0{background:var(--c0)}.cc1{background:var(--c1)}.cc2{background:var(--c2)}.cc3{background:var(--c3)}.cc4{background:var(--c4)}.cc5{background:var(--c5)}
+.cc6{background:var(--c6)}.cc7{background:var(--c7)}.cc8{background:var(--c8)}.cc9{background:var(--c9)}
+/* Dark teals take white text in the looks that set --k8/--k9 */
+.tile.cc8,.chip.cc8{color:var(--k8,var(--cink))}.tile.cc9,.chip.cc9{color:var(--k9,var(--cink))}
 
 /* Sheets */
 dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0}
@@ -306,6 +311,30 @@ html{overflow-x:hidden;overflow-x:clip}
 .rchart .tgt{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3;opacity:.6;vector-effect:non-scaling-stroke}
 .raxis{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
 .raxis .rcap{text-align:center;flex:1;color:var(--ink)}
+/* Report view controls: a row of chips. Each chip shows its choice as text; a transparent native select
+   on top opens the phone's own picker (16px so iPhone doesn't zoom). Classic shows them as a Win 98 dialog. */
+.rview{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.rview[hidden]{display:none}
+.rview legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rvsel,.rvchk{position:relative;display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;cursor:pointer}
+.rvsel .rvl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rvsel .rvv::after{content:' \25BE'}
+.rvsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0;margin:0;border:0;cursor:pointer}
+.rvchk input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.rvsel.by,.rvchk:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.rvsel:focus-within,.rvchk:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.rdot.big{width:18px;height:18px;border-radius:5px}
+.rrep.bycol .rh b{flex:1;min-width:0}
+.rs.pts{background:var(--good-soft, #DFF1DA);color:var(--good)}
+.rtab{display:grid;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.rtr{display:grid;grid-template-columns:12px minmax(0,1fr) 38px 40px 36px 34px;gap:8px;align-items:center;padding:9px 10px;border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent);font-size:14px;font-variant-numeric:tabular-nums}
+.rtr:first-child{border-top:0}
+.rtr>span:not(.rdot){text-align:right;font-weight:700}
+.rtr b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtr.rth{font-size:10.5px;color:var(--muted);padding-block:6px;background:var(--surface2)}
+.rtr.rth>span{font-weight:500}
+.rtr.rth>span:nth-child(2){text-align:left}
+.rtr.archived{color:var(--muted)}
 /* On/off switch in Settings */
 #setForm .field.inline input.switch{-webkit-appearance:none;appearance:none;justify-self:end;position:relative;width:46px;height:28px;padding:0;margin:0;border:0;border-radius:999px;background:var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
 #setForm .field.inline input.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}
@@ -348,6 +377,7 @@ html[data-look="y2k"]{
   /* Tiles alternate soft aqua and orchid. */
   --bill:#EED5EE; --bill-deep:#D9A6D8; --bill-oval:#FBF3FB; --bill-line:#8A4D8A; --coin:#F0C75E; --coin-edge:#A67C1B;
   --c0:#D3ECF4; --c1:#EED5EE; --c2:#CFE0F2; --c3:#E6C9E8; --c4:#CFEAEC; --c5:#F5E7F6; --cink:#1F3A57;
+  --c6:#A3DACE; --c7:#7CC6B7; --c8:#5DB3A3; --c9:#2B776C; --k8:initial; --k9:#FFFFFF;
   --shadow:4px 4px 0 var(--edge); --tray-h:230px;
   --arcade:"Press Start 2P", ui-monospace, monospace;
   --display:"Pixelify Sans", ui-monospace, monospace;
@@ -397,6 +427,7 @@ html[data-look="cobalt"]{
   --accent:#1E4FA8; --accent-ink:#FFFFFF; --accent-soft:#F3F7FF; --good:#4F7354; --good-soft:#E6EFE6; --danger:#A8382C;
   /* Tiles: salmon, butter, cornflower, green, cream, slate. Slate takes white text (below). */
   --c0:#E37B64; --c1:#F4D075; --c2:#7695DC; --c3:#63B565; --c4:#F6EFE0; --c5:#5E5E5E; --cink:#0F2552;
+  --c6:#BFE6DF; --c7:#6CC4B4; --c8:#237A70; --c9:#195550; --k8:#FFFFFF; --k9:#FFFFFF;
   --shadow:0 10px 30px rgba(0,0,0,.18); --tray-h:230px;
   --display:"Fraunces", Georgia, "Times New Roman", serif;
   --body:"Lora", Georgia, "Times New Roman", serif;
@@ -451,7 +482,7 @@ html[data-look="plain"] .w-status{position:fixed;left:0;right:0;bottom:0;z-index
 /* ---------- Windows Classic look: a pale, minimal Windows 98/2000 in Tahoma (Verdana on iPhone) ----------
    Bevel, title-bar and Minimise-icon values follow 98.css v0.2.6 (MIT, Copyright 2020 Adam Hammad, Jordan Scales;
    the same licence notice as XP.css below). Other colours are approximations of the era. */
-html[data-look="classic"]{--bg:#EDEDED;--surface:#FFFFFF;--surface2:#EDEDED;--ink:#000;--muted:#404040;--line:#808080;--accent:#000080;--accent-ink:#fff;--good:#008000;--danger:#800000;--display:Tahoma, Verdana, "Segoe UI", sans-serif;--body:Tahoma, Verdana, "Segoe UI", sans-serif;--c0:#D6E4F7;--c1:#9DBDEB;--c2:#7FB3D9;--c3:#C9C4F0;--c4:#6F9BE0;--c5:#5A8AD8;--cink:#000;--shadow:none;--edge:#808080;--bill:#C9DCF3;--bill-deep:#8EAEDB;--bill-oval:#EEF4FC;--bill-line:#2C4E86}
+html[data-look="classic"]{--bg:#EDEDED;--surface:#FFFFFF;--surface2:#EDEDED;--ink:#000;--muted:#404040;--line:#808080;--accent:#000080;--accent-ink:#fff;--good:#008000;--danger:#800000;--display:Tahoma, Verdana, "Segoe UI", sans-serif;--body:Tahoma, Verdana, "Segoe UI", sans-serif;--c0:#D6E4F7;--c1:#9DBDEB;--c2:#7FB3D9;--c3:#C9C4F0;--c4:#6F9BE0;--c5:#5A8AD8;--c6:#CDEBE5;--c7:#9FD6CB;--c8:#6CB8AA;--c9:#4A9A8F;--k8:initial;--k9:initial;--cink:#000;--shadow:none;--edge:#808080;--bill:#C9DCF3;--bill-deep:#8EAEDB;--bill-oval:#EEF4FC;--bill-line:#2C4E86}
 html[data-look="classic"] body{background:#E6EEF2;font-size:14px;-webkit-font-smoothing:auto}
 html[data-look="classic"] .top{margin:-14px -16px 0;padding:4px 6px 4px 8px;background:linear-gradient(90deg,#A6CAF0,#DCEAF8)}
 html[data-look="classic"] .brand{font:700 15px Tahoma, Verdana, "Segoe UI", sans-serif;color:#000080;text-shadow:none;letter-spacing:0}
@@ -543,6 +574,28 @@ html[data-look="classic"] .day.hover{outline:2px solid #000080;outline-offset:1p
 html[data-look="classic"] .btn.primary{box-shadow:inset -1px -1px #9a9a9a,inset 1px 1px #fff,0 0 0 1px #000080}
 html[data-look="classic"] .btn.danger{background:transparent;box-shadow:none;color:var(--danger)}
 html[data-look="classic"] dialog::backdrop{background:rgba(0,0,0,.2)}
+/* Classic report: the view controls as a Win 98 dialog group, and each card as a small window */
+html[data-look="classic"] .rview{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:7px 8px;padding:6px 10px 10px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,1px 1px #fff;font:13px Tahoma, Verdana, "Segoe UI", sans-serif;color:#000}
+html[data-look="classic"] .rview legend{position:static;width:auto;height:auto;overflow:visible;clip:auto;padding:0 4px;font:13px Tahoma, Verdana, "Segoe UI", sans-serif}
+html[data-look="classic"] .rvsel{display:contents}
+html[data-look="classic"] .rvsel .rvl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+html[data-look="classic"] .rvsel .rvv{display:none}
+html[data-look="classic"] .rvsel select{position:static;opacity:1;height:30px;padding:3px 26px 3px 6px;font:16px Tahoma, Verdana, "Segoe UI", sans-serif;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='24'%3E%3Crect width='17' height='24' fill='%23EDEDED'/%3E%3Cpath d='M0 23.5h17M16.5 0v24' stroke='%23404040'/%3E%3Cpath d='M.5 0v23M0 .5h16' stroke='%23fff'/%3E%3Cpath d='M5 10h7l-3.5 4z'/%3E%3C/svg%3E") no-repeat right 3px center;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #404040}
+html[data-look="classic"] .rvchk{grid-column:2;justify-self:start;display:inline-flex;gap:6px;min-height:24px;padding:0;border:0;border-radius:0;background:none;color:#000;font:13px Tahoma, Verdana, "Segoe UI", sans-serif}
+html[data-look="classic"] .rvchk+.rvchk{margin-top:-4px}
+html[data-look="classic"] .rvsel.by,html[data-look="classic"] .rvchk:has(input:checked){background:none;color:#000;font-weight:400}
+html[data-look="classic"] .rvchk input{position:static;opacity:1;width:13px;height:13px;flex:none;-webkit-appearance:none;appearance:none;background:#fff;border:0;border-radius:0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #404040}
+html[data-look="classic"] .rvchk input:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M1 4l2.5 2.5L8 1.5' stroke='black' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat center}
+html[data-look="classic"] .rrep{border:0;border-radius:0;background:#EDEDED;padding:0 8px 8px;box-shadow:inset -1px -1px #404040,inset 1px 1px #fff,inset -2px -2px #9a9a9a}
+html[data-look="classic"] .rrep .rh{margin:2px -6px 2px;padding:2px 6px;background:linear-gradient(90deg,#B9D5F2,#E2EEF9);color:#000080;font-family:Tahoma, Verdana, "Segoe UI", sans-serif}
+html[data-look="classic"] .rrep .rh b{font-size:13px;color:#000080}
+html[data-look="classic"] .rrep .rs,html[data-look="classic"] .rrep .rf{border-radius:0;background:none;color:#000080;font-weight:400;font-size:12px;padding:0}
+html[data-look="classic"] .rrep .rs.late{color:#800000;font-weight:700}
+html[data-look="classic"] .rrep .rs.due{color:#000;font-weight:700}
+html[data-look="classic"] .rrep .rchart{background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}
+html[data-look="classic"] .rdot{border-radius:0}
+html[data-look="classic"] .rtab{border:0;border-radius:0;background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #404040}
+html[data-look="classic"] .rtr.rth{background:#EDEDED;box-shadow:inset -1px -1px #9a9a9a,inset 1px 1px #fff;color:#000}
 /* Sign-in: a window on the pale desktop */
 html[data-look="classic"] .auth{background:#E6EEF2}
 html[data-look="classic"] .auth-card{border:0;border-radius:0;background:#EDEDED;box-shadow:inset -1px -1px #9a9a9a,inset 1px 1px #fff,0 0 0 1px #c8c8c8;padding:2px 16px 18px}
@@ -866,6 +919,13 @@ try { const l = JSON.parse(localStorage.getItem('tw2:lib')), k = (l && l.look) |
 <dialog id="repDlg">
   <div class="sheet">
     <h2 class="sethead"><span>Report</span><button class="btn" type="button" data-close>Done</button></h2>
+    <fieldset class="rview" id="repView"><legend>View</legend>
+      <label class="rvsel by"><span class="rvl">Show</span><span class="rvv"></span><select id="rvBy"><option value="tile">By tile</option><option value="colour">By colour</option></select></label>
+      <label class="rvsel"><span class="rvl">Sort</span><span class="rvv"></span><select id="rvSort"></select></label>
+      <label class="rvsel"><span class="rvl">Weeks</span><span class="rvv"></span><select id="rvWeeks"><option value="4">4 weeks</option><option value="12">12 weeks</option><option value="26">26 weeks</option></select></label>
+      <label class="rvchk"><input type="checkbox" id="rvList"> List</label>
+      <label class="rvchk"><input type="checkbox" id="rvArch"> Archived</label>
+    </fieldset>
     <p class="help" id="repLead"></p>
     <div class="rep" id="repList"></div>
   </div>
@@ -1961,9 +2021,10 @@ document.querySelectorAll('dialog').forEach(d => {
 });
 
 // Tile editor
+const NCOLORS = 10;   // colour slots cc0 to cc9; each look paints them
 let tileColor = 0, delArmed = false;
 function renderSwatches() {
-  $('#swatches').innerHTML = [0,1,2,3,4,5].map(i => `<button type="button" class="sw cc${i}" data-c="${i}" aria-pressed="${i === tileColor}" aria-label="Colour ${i+1}"></button>`).join('');
+  $('#swatches').innerHTML = [...Array(NCOLORS).keys()].map(i => `<button type="button" class="sw cc${i}" data-c="${i}" aria-pressed="${i === tileColor}" aria-label="Colour ${i+1}"></button>`).join('');
 }
 $('#swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { tileColor = +b.dataset.c; renderSwatches(); } });
 function openTile(id) {
@@ -1974,7 +2035,7 @@ function openTile(id) {
   $('#tPts').value = t ? t.points : 10;
   $('#tEvery').value = t && t.every ? t.every : '';
   $('#tNote').hidden = !t; showTileErr('');
-  tileColor = t ? (t.color | 0) : lib.tiles.length % 6;
+  tileColor = t ? (t.color | 0) : lib.tiles.length % NCOLORS;
   renderSwatches();
   $('#tArch').hidden = !t;
   delArmed = false; const del = $('#tDel'); del.hidden = !t; del.classList.remove('confirm'); del.textContent = 'Delete tile';
@@ -2154,35 +2215,99 @@ $('#histList').addEventListener('click', e => {
 });
 $('#histBtn').onclick = () => { renderHistory(); $('#histDlg').showModal(); };
 
-// Report: how often each tile was done, with the last 12 weeks as a small bar chart.
-const REP_WEEKS = 12;
+// Report: how often each tile was done, or each colour (all its tiles added up), with recent weeks as a
+// bar chart. The view choices are a convenience for this device, so they're kept here and not synced.
+const REP_SORTS = { order: 'Tile order', most: 'Most done', least: 'Least done', az: 'A to Z', due: 'Due first' };
+const REP_WEEKS = [4, 12, 26];
+let repView = { by: 'tile', sort: 'order', weeks: 12, list: false, arch: true, ...(LS.get('repView') || {}) };
+if (!REP_WEEKS.includes(repView.weeks)) repView.weeks = 12;
+if (!REP_SORTS[repView.sort]) repView.sort = 'order';
+if (repView.by !== 'colour') repView.by = 'tile';
+
+// One group per tile, or per colour slot. Each gets its counts for the chart and the numbers.
+function repGroups(weeks) {
+  const today = iso(new Date()), N = weeks.length, byColour = repView.by === 'colour';
+  const tiles = [...lib.tiles.filter(t => !t.archived), ...(repView.arch ? lib.tiles.filter(t => t.archived) : [])];
+  let groups;
+  if (byColour) {
+    const m = new Map();
+    for (const t of tiles) { const c = t.color | 0; if (!m.has(c)) m.set(c, []); m.get(c).push(t); }
+    groups = [...m].map(([color, ts]) => ({ color, tiles: ts, name: ts.map(t => t.name).join(', '), archived: ts.every(t => t.archived) }));
+  } else groups = tiles.map(t => ({ color: t.color | 0, tiles: [t], name: t.name, t, archived: !!t.archived }));
+  groups.forEach((g, i) => {
+    const ids = new Set(g.tiles.map(t => t.id));
+    const placed = Object.values(P).filter(p => !p.deleted && p.kind === 'tile' && ids.has(p.tileId) && iso(addDays(fromIso(p.week), p.day)) <= today);
+    const dates = placed.map(p => iso(addDays(fromIso(p.week), p.day))).sort();
+    g.order = i;
+    g.perWeek = weeks.map(w => placed.filter(p => p.week === w).length);
+    g.thisWeek = g.perWeek[N - 1];
+    g.range = g.perWeek.reduce((a, b) => a + b, 0);
+    g.all = dates.length;
+    g.points = placed.reduce((a, p) => a + (Number(p.points) || 0), 0);
+    const weeksUsed = dates.length ? Math.max(1, Math.floor((isoDay(today) - isoDay(dates[0])) / 7) + 1) : 0;
+    g.avg = weeksUsed ? g.all / weeksUsed : 0;
+    if (g.t) {
+      g.due = tileDue(g.t);
+      g.target = g.t.every ? Math.min(7, 7 / g.t.every) : 0;   // times per week that "every N days" works out to
+    } else g.target = 0;
+  });
+  const sort = byColour && repView.sort === 'due' ? 'order' : repView.sort;
+  const dueRank = g => !g.due || g.archived ? 3 : g.due.state === 'late' ? 0 : g.due.state === 'due' ? 1 : 2;
+  const cmp = {
+    order: (a, b) => a.order - b.order,
+    most: (a, b) => b.range - a.range || b.all - a.all || a.order - b.order,
+    least: (a, b) => a.range - b.range || a.all - b.all || a.order - b.order,
+    az: (a, b) => a.name.localeCompare(b.name),
+    due: (a, b) => dueRank(a) - dueRank(b) || a.order - b.order,
+  }[sort];
+  // Archived tiles stay at the end, whatever the sort.
+  return groups.sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || cmp(a, b));
+}
+
 function renderReport() {
-  const weeks = [...Array(REP_WEEKS)].map((_, i) => iso(weekStartDate(i - REP_WEEKS + 1)));
-  const thisWeek = weeks[REP_WEEKS - 1], first4 = weeks[REP_WEEKS - 4];
-  $('#repLead').textContent = lib.tiles.length ? `Times done, up to today. Bars show the last ${REP_WEEKS} weeks; tap one for its number.` : 'Add some tiles and place them on days to see how often you do them.';
-  $('#repList').innerHTML = [...lib.tiles.filter(t => !t.archived), ...lib.tiles.filter(t => t.archived)].map(t => {
-    const placed = Object.values(P).filter(p => !p.deleted && p.kind === 'tile' && p.tileId === t.id);
-    const dates = doneDates(t.id);
-    const perWeek = weeks.map(w => placed.filter(p => p.week === w && iso(addDays(fromIso(p.week), p.day)) <= iso(new Date())).length);
-    const thisCount = perWeek[REP_WEEKS - 1], last4 = perWeek.slice(-4).reduce((a, b) => a + b, 0);
-    const weeksUsed = dates.length ? Math.max(1, Math.floor((isoDay(iso(new Date())) - isoDay(dates[0])) / 7) + 1) : 0;
-    const avg = weeksUsed ? (dates.length / weeksUsed) : 0;
-    const d = tileDue(t);
-    const target = t.every ? Math.min(7, 7 / t.every) : 0;   // times per week that "every N days" works out to
+  const N = repView.weeks, byColour = repView.by === 'colour';
+  const weeks = [...Array(N)].map((_, i) => iso(weekStartDate(i - N + 1)));
+  // Controls show the current choices.
+  $('#rvBy').value = repView.by;
+  $('#rvSort').innerHTML = Object.entries(REP_SORTS).filter(([k]) => !(byColour && k === 'due')).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('#rvSort').value = byColour && repView.sort === 'due' ? 'order' : repView.sort;
+  $('#rvWeeks').value = String(N);
+  $('#rvList').checked = repView.list;
+  $('#rvArch').checked = repView.arch;
+  for (const sel of ['#rvBy', '#rvSort', '#rvWeeks']) { const el = $(sel); el.previousElementSibling.textContent = el.options[el.selectedIndex].text; }
+  $('#repView').hidden = !lib.tiles.length;
+  $('#repLead').textContent = !lib.tiles.length ? 'Add some tiles and place them on days to see how often you do them.'
+    : repView.list ? `Times done, up to today.`
+    : `Times done, up to today. Bars show the last ${N} weeks; tap one for its number.`;
+  const groups = repGroups(weeks);
+  const rangeLab = `Last ${N} weeks`;
+  if (repView.list) {
+    $('#repList').innerHTML = !groups.length ? '' : `<div class="rtab" role="table" aria-label="Times done">
+      <div class="rtr rth" role="row"><span aria-hidden="true"></span><span role="columnheader">${byColour ? 'Colour' : 'Tile'}</span><span role="columnheader">Week</span><span role="columnheader" aria-label="${rangeLab}">${N} wks</span><span role="columnheader" aria-label="All time">All</span><span role="columnheader" aria-label="Per week">/wk</span></div>
+      ${groups.map(g => `<div class="rtr${g.archived ? ' archived' : ''}" role="row"><span class="rdot cc${g.color}" aria-hidden="true"></span><b role="cell">${esc(g.name)}</b><span role="cell">${g.thisWeek}</span><span role="cell">${g.range}</span><span role="cell">${g.all}</span><span role="cell">${g.avg ? g.avg.toFixed(1) : '0'}</span></div>`).join('')}
+    </div>`;
+    return;
+  }
+  const first = fromIso(weeks[0]);
+  $('#repList').innerHTML = groups.map(g => {
+    const { perWeek, target } = g;
     const max = Math.max(1, target, ...perWeek);
-    const W = 300, H = 56, gap = 2, bw = (W - gap * (REP_WEEKS - 1)) / REP_WEEKS;
+    const W = 300, H = 56, gap = 2, bw = (W - gap * (N - 1)) / N, r = Math.min(3, bw / 2);
     const bars = perWeek.map((n, i) => {
       const h = n ? Math.max(3, n / max * (H - 4)) : 0, x = i * (bw + gap), wk = fromIso(weeks[i]);
       const label = `Week of ${wk.getDate()} ${MONTHS[wk.getMonth()]}: ${n} time${n === 1 ? '' : 's'}`;
-      return `<g class="rb${i === REP_WEEKS - 1 ? ' now' : ''}" data-label="${esc(label)}"><title>${esc(label)}</title><rect class="hit" x="${x}" y="0" width="${bw + gap}" height="${H}"/>${h ? `<path d="M${x},${H} V${H - h + 3} q0,-3 3,-3 h${bw - 6} q3,0 3,3 V${H} Z"/>` : `<rect class="zero" x="${x}" y="${H - 1}" width="${bw}" height="1"/>`}</g>`;
+      return `<g class="rb${i === N - 1 ? ' now' : ''}" data-label="${esc(label)}"><title>${esc(label)}</title><rect class="hit" x="${x}" y="0" width="${bw + gap}" height="${H}"/>${h ? `<path d="M${x},${H} V${H - h + r} q0,-${r} ${r},-${r} h${bw - 2 * r} q${r},0 ${r},${r} V${H} Z"/>` : `<rect class="zero" x="${x}" y="${H - 1}" width="${bw}" height="1"/>`}</g>`;
     }).join('');
     const ty = H - target / max * (H - 4);
-    const first = fromIso(weeks[0]);
+    const d = g.due;
     const status = !d ? '' : d.state === 'rest' ? `<span class="rs rest">paused while resting</span>` : d.state === 'ok' ? `<span class="rs ok">next in ${d.next} day${d.next === 1 ? '' : 's'}</span>` : `<span class="rs ${d.state}">${esc(d.text)}</span>`;
-    return `<div class="rrep${t.archived ? ' archived' : ''}">
-      <div class="rh"><span class="rdot cc${t.color | 0}" aria-hidden="true"></span><b>${esc(t.name)}</b>${t.every ? `<span class="rf">every ${t.every} day${t.every === 1 ? '' : 's'}</span>` : ''}${t.archived ? `<span class="rs arch">Archived</span>` : status}</div>
-      <dl class="rstats"><div><dt>This week</dt><dd>${thisCount}</dd></div><div><dt>Last 4 weeks</dt><dd>${last4}</dd></div><div><dt>All time</dt><dd>${dates.length}</dd></div><div><dt>Per week</dt><dd>${avg ? avg.toFixed(1) : '0'}</dd></div></dl>
-      <svg class="rchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(t.name)}: ${perWeek.join(', ')} times in each of the last ${REP_WEEKS} weeks">${bars}${target ? `<line class="tgt" x1="0" x2="${W}" y1="${ty}" y2="${ty}"/>` : ''}</svg>
+    const head = byColour
+      ? `<span class="rdot big cc${g.color}" aria-hidden="true"></span><b>${esc(g.name)}</b>${g.tiles.length > 1 ? `<span class="rf">${g.tiles.length} tiles</span>` : ''}${g.archived ? `<span class="rs arch">Archived</span>` : `<span class="rs pts">${g.points} pts</span>`}`
+      : `<span class="rdot cc${g.color}" aria-hidden="true"></span><b>${esc(g.name)}</b>${g.t.every ? `<span class="rf">every ${g.t.every} day${g.t.every === 1 ? '' : 's'}</span>` : ''}${g.archived ? `<span class="rs arch">Archived</span>` : status}`;
+    return `<div class="rrep${g.archived ? ' archived' : ''}${byColour ? ' bycol' : ''}">
+      <div class="rh">${head}</div>
+      <dl class="rstats"><div><dt>This week</dt><dd>${g.thisWeek}</dd></div><div><dt>${rangeLab}</dt><dd>${g.range}</dd></div><div><dt>All time</dt><dd>${g.all}</dd></div><div><dt>Per week</dt><dd>${g.avg ? g.avg.toFixed(1) : '0'}</dd></div></dl>
+      <svg class="rchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(g.name)}: ${perWeek.join(', ')} times in each of the last ${N} weeks">${bars}${target ? `<line class="tgt" x1="0" x2="${W}" y1="${ty}" y2="${ty}"/>` : ''}</svg>
       <div class="raxis"><span>${first.getDate()} ${MONTHS[first.getMonth()]}</span><span class="rcap" aria-live="polite">${target ? `dashed line: ${target % 1 ? target.toFixed(1) : target}× a week` : ''}</span><span>this week</span></div>
     </div>`;
   }).join('');
@@ -2194,6 +2319,11 @@ $('#repList').addEventListener('click', e => {
   card.querySelectorAll('.rb.on').forEach(x => x.classList.remove('on'));
   g.classList.add('on');
   card.querySelector('.rcap').textContent = g.dataset.label;
+});
+$('#repView').addEventListener('change', () => {
+  repView = { by: $('#rvBy').value, sort: $('#rvSort').value, weeks: Number($('#rvWeeks').value), list: $('#rvList').checked, arch: $('#rvArch').checked };
+  LS.set('repView', repView);
+  renderReport();
 });
 $('#repBtn').onclick = () => { renderReport(); $('#repDlg').showModal(); };
 

@@ -81,7 +81,7 @@ const buy = (reward, week, day, extra = {}) => {
   const id = extra.id || 'b' + (++n);
   return [id, { id, kind: 'buy', week, day, tileId: reward.id, name: reward.name, points: reward.points, color: 0, deleted: false, createdAt: n, updatedAt: n, ...extra }];
 };
-const lib = (over = {}) => ({ weekStart: 6, limit: 0, dayTarget: 0, dayMax: 0, sort: 'added', look: 'xp', foldPast: false, updatedAt: 1,
+const lib = (over = {}) => ({ weekStart: 6, limit: 0, dayTarget: 0, dayMax: 0, sort: 'added', look: 'classic', foldPast: false, updatedAt: 1,
   tiles: [], rewards: [], ...over });
 
 // Page actions.
@@ -93,7 +93,6 @@ async function addTile(p, name, day) {
   await p.waitForTimeout(150);
   return p.textContent('#toast');
 }
-async function setLook(p, look) { await p.click('#setBtn'); await p.click(`.look-opt[data-look="${look}"]`); await p.click('#setDone'); await p.waitForTimeout(200); }
 
 // Steps: run in order, record PASS/FAIL, keep going after a failure.
 function runner(title) {
@@ -113,4 +112,4 @@ function runner(title) {
   };
 }
 
-module.exports = { ROOT, TODAY, TODAY_IDX, WEEK, weekOf, iso, addDays, serve, browser, newPage, openLocal, localHtml, place, buy, lib, balance, addTile, setLook, runner };
+module.exports = { ROOT, TODAY, TODAY_IDX, WEEK, weekOf, iso, addDays, serve, browser, newPage, openLocal, localHtml, place, buy, lib, balance, addTile, runner };

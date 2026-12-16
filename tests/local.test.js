@@ -1,7 +1,7 @@
-// Board, points, treats, targets, delays, Rest mode, the goal bar and the looks, in local mode.
+// Board, points, treats, targets, delays, Rest mode, the goal bar and the look, in local mode.
 // Each test starts a fresh page on the fixed date (Wed 21 Oct 2026; week Sat 17 – Fri 23).
 const assert = require('assert');
-const { TODAY, TODAY_IDX, WEEK, weekOf, iso, addDays, serve, browser, newPage, openLocal, place, buy, lib, balance, addTile, setLook, runner } = require('./lib');
+const { TODAY, TODAY_IDX, WEEK, weekOf, iso, addDays, serve, browser, newPage, openLocal, place, buy, lib, balance, addTile, runner } = require('./lib');
 
 const T = {
   pilates: { id: 'pil', name: 'Pilates', points: 20, color: 0 },
@@ -315,7 +315,7 @@ module.exports = async function run() {
     noErrors(p);
   });
 
-  await r.step('ten tile colours: the four teals can be picked, saved, and are painted in every look', async () => {
+  await r.step('ten tile colours: the four teals can be picked, saved, and are painted', async () => {
     const p = await fresh(board({ tiles: [T.pilates] }));
     await p.click('[data-act="editmode"]'); await p.click('.tile[data-tile="pil"]');
     assert.strictEqual(await p.locator('#swatches .sw').count(), 10);
@@ -323,28 +323,23 @@ module.exports = async function run() {
     await p.click('#tileForm button[type="submit"]'); await p.waitForTimeout(150);
     assert.strictEqual((await libNow(p)).tiles[0].color, 9);
     await p.click('[data-act="editmode"]');
-    for (const k of ['xp', 'classic', 'y2k', 'cobalt']) {
-      await setLook(p, k);
-      const [bg, fg] = await p.$eval('.tile[data-tile="pil"]', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
-      assert.notStrictEqual(bg, 'rgba(0, 0, 0, 0)', `cc9 painted in ${k}`);
-      // The darkest teal takes white text except in Classic, whose teals are lighter.
-      assert.strictEqual(fg === 'rgb(255, 255, 255)', k !== 'classic', `${k} text ${fg} on ${bg}`);
-    }
+    const [bg, fg] = await p.$eval('.tile[data-tile="pil"]', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+    assert.notStrictEqual(bg, 'rgba(0, 0, 0, 0)', 'cc9 painted');
+    // Classic's teals are light, so even the darkest keeps black text.
+    assert.notStrictEqual(fg, 'rgb(255, 255, 255)', `text ${fg} on ${bg}`);
     noErrors(p);
   });
 
-  await r.step('looks: each applies, no animated bubbles anywhere, and old Simple brown/Riviera boards become Cobalt', async () => {
-    const p = await fresh(board({ tiles: [T.pilates] }));
-    for (const k of ['classic', 'y2k', 'cobalt', 'xp']) {
-      await setLook(p, k);
-      assert.strictEqual(await p.evaluate(() => document.documentElement.dataset.look), k);
-      assert.strictEqual(await p.locator('.bub').count(), 0, `no animated bubbles in ${k}`);
-    }
-    for (const old of ['brown', 'riviera']) {
+  await r.step('Windows Classic is the only look: retired looks switch to it and Settings has no picker', async () => {
+    for (const old of ['xp', 'y2k', 'cobalt', 'brown', 'riviera', undefined]) {
       const q = await fresh(board({ tiles: [T.pilates], look: old }));
-      assert.strictEqual(await q.evaluate(() => document.documentElement.dataset.look), 'cobalt', old);
+      assert.strictEqual(await q.evaluate(() => document.documentElement.dataset.look), 'classic', String(old));
+      assert.strictEqual(await q.locator('.bub').count(), 0, 'no animated bubbles');
+      await q.click('#setBtn');
+      assert.strictEqual(await q.locator('#setDlg [data-look]').count(), 0, 'no look picker');
+      await q.click('#setDone');
+      noErrors(q);
     }
-    noErrors(p);
   });
 
   await b.close(); server.close();

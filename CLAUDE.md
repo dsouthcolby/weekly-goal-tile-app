@@ -45,9 +45,9 @@ lives at https://claude.ai/artifact/WXRG8A8PVnrWAmq6YiYKib (republish the rebuil
   late, floor 25%, decided when placed. Rest days (`lib.rest`) and delayed days don't count.
 - **Goal bar**: the most expensive treat you can't afford yet; shows "N to go!", milestones at
   25/50/75%, and a "sets back" line on purchases that cost 10% or more of progress.
-- **Looks** (`html[data-look]`): `xp` (default; its rules use a long `:not(...)` selector chain),
-  `classic`, `y2k` ("Y2K pastel"), `cobalt`, plus `plain` for the sign-in screen on a new device.
-  Old saved looks `brown` and `riviera` map to `cobalt` via `lookId()`.
+- **Look**: Windows Classic only (`<html data-look="classic">`, styled by `html[data-look="classic"]`
+  rules over the base `:root` values). XP, Y2K and Cobalt and the picker were retired in Dec 2026;
+  `lib.look` is always saved as `'classic'` so older app versions show Classic too.
 
 ## Testing
 
@@ -56,7 +56,7 @@ lives at https://claude.ai/artifact/WXRG8A8PVnrWAmq6YiYKib (republish the rebuil
   `tests/local.test.js` or `tests/cloud.test.js`.
 - To check a test really guards something, break the app on purpose, see it fail, then
   `git checkout index.html`.
-- Screenshots: `node tests/shot.js <look> <out.png> [width]`. Put images in the scratchpad, not the repo.
+- Screenshots: `node tests/shot.js <out.png> [width]`. Put images in the scratchpad, not the repo.
 - Google Fonts are blocked in tests, so screenshots use fallback fonts.
 
 ## Commits

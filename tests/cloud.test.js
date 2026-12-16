@@ -3,7 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { TODAY, TODAY_IDX, serve, browser, balance, addTile, setLook, runner } = require('./lib');
+const { TODAY, TODAY_IDX, serve, browser, balance, addTile, runner } = require('./lib');
 
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8');
 
@@ -156,12 +156,11 @@ module.exports = async function run() {
     assert.deepStrictEqual(await chips(d2.page), ['30 min walk', 'Meal prep', 'Pilates', 'Read 20 pages']);
   });
 
-  await r.step('the look and Rest mode follow you to the other device', async () => {
-    await setLook(d1.page, 'cobalt');
+  await r.step('Rest mode follows you to the other device, in Windows Classic', async () => {
     await d1.page.click('#setBtn'); await d1.page.click('#sRest'); await d1.page.click('#setDone');
     await synced(d1.page);
     await reload(d2.page);
-    assert.strictEqual(await d2.page.evaluate(() => document.documentElement.dataset.look), 'cobalt');
+    assert.strictEqual(await d2.page.evaluate(() => document.documentElement.dataset.look), 'classic');
     assert.ok(await d2.page.isVisible('#restChip'));
   });
 

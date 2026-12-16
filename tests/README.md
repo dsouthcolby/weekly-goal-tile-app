@@ -4,7 +4,7 @@ Browser tests for the app, run with [Playwright](https://playwright.dev) in head
 They don't touch the real Supabase project.
 
 - `local.test.js`: the board in "this device only" mode. Points, treats, History, targets and
-  late tiles, delays, Rest mode, the goal bar, week start, minimising days, and the looks.
+  late tiles, delays, Rest mode, the goal bar, week start, minimising days, and the look.
 - `cloud.test.js`: accounts and sync across simulated devices. Sign-up and confirmation, signing in,
   edits and removals reaching other devices, offline edits, purchases, settings, signing out.
   Supabase is replaced by `mock-supabase.js` and an in-memory database that keeps the real
@@ -20,7 +20,7 @@ npm install --no-save playwright
 npx playwright install chromium
 node tests/run.js                # everything; exits 1 if any step fails
 node tests/local.test.js         # or one file
-node tests/shot.js y2k shot.png  # a screenshot of a look, for checking designs
+node tests/shot.js shot.png      # a screenshot, for checking designs
 ```
 
 In Claude Code's cloud containers Playwright and Chromium are already installed and found

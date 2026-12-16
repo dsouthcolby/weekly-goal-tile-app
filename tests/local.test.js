@@ -380,7 +380,7 @@ module.exports = async function run() {
     await p.click('#tabGrad');
     assert.strictEqual(await p.locator('#gGrid .gc[data-d]').count(), 365);
     const box = await cell(p, '2026-01-01').boundingBox();
-    assert.ok(Math.abs(box.width - box.height) < 0.5 && box.width >= 20, `square: ${box.width} x ${box.height}`);
+    assert.ok(Math.abs(box.width - box.height) < 0.5 && box.width === 16, `16 px square: ${box.width} x ${box.height}`);
     assert.ok(await cell(p, '2026-10-22').isDisabled(), 'tomorrow is locked');
     assert.ok(!(await cell(p, '2026-10-21').isDisabled()));
     assert.ok(await p.isDisabled('#gNextY'), 'no going past this year');

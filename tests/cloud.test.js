@@ -8,7 +8,8 @@ const { TODAY, TODAY_IDX, serve, browser, balance, addTile, runner } = require('
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock-supabase.js'), 'utf8');
 
 function backend() {
-  const db = { libraries: {}, placements: {} }, users = {}, tokens = {};
+  const db = { libraries: {}, placements: {}, marks: {} }, users = {}, tokens = {};
+  let noMarks = false;   // a database set up before Gradients, without the marks table
   let clock = Date.parse('2026-01-01T00:00:00Z');
   const stamp = () => new Date(clock += 1000).toISOString();
   const pub = u => ({ id: u.id, email: u.email });
@@ -33,6 +34,7 @@ function backend() {
   function handle(json) {
     const q = JSON.parse(json);
     if (q.table === 'auth') return JSON.stringify(auth(q));
+    if (q.table === 'marks' && noMarks) return JSON.stringify({ data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.marks' in the schema cache" } });
     const t = db[q.table];
     if (q.op === 'upsert') {
       // A multi-row upsert sends the union of the rows' keys; a missing key becomes null, and the columns are NOT NULL.
@@ -52,7 +54,7 @@ function backend() {
     if (q.range) rows = rows.slice(q.range[0], q.range[1] + 1);
     return JSON.stringify({ data: q.single ? rows[0] || null : rows, error: null });
   }
-  return { db, handle, setAutoConfirm: v => { autoConfirm = v; } };
+  return { db, handle, setAutoConfirm: v => { autoConfirm = v; }, setNoMarks: v => { noMarks = v; } };
 }
 
 module.exports = async function run() {
@@ -164,6 +166,47 @@ module.exports = async function run() {
     assert.ok(await d2.page.isVisible('#restChip'));
   });
 
+  const gradTab = async p => { await p.click('#tabGrad'); await p.waitForSelector('#grad:not([hidden])'); };
+  const gCell = (p, d) => p.locator(`#gGrid .gc[data-d="${d}"]`);
+  await r.step('Gradients: a tracker and its day colours reach the other device, and so does clearing one', async () => {
+    await gradTab(d1.page);
+    await d1.page.click('[data-gact="new"]'); await d1.page.fill('#gName', 'Mood'); await d1.page.click('#gradForm button[type="submit"]');
+    await d1.page.click('#gToday [data-v="1"]');
+    await gCell(d1.page, '2026-10-14').click(); await d1.page.click('#monPick [data-v="3"]'); await d1.page.click('#monDlg [data-close]');
+    await synced(d1.page);
+    const rows = Object.values(be.db.marks);
+    assert.deepStrictEqual(rows.map(x => [x.day, x.value, x.deleted, x.user_id]).sort(), [['2026-10-14', 3, false, 'uid-dani@example.com'], ['2026-10-21', 1, false, 'uid-dani@example.com']]);
+    await reload(d2.page); await gradTab(d2.page);
+    assert.strictEqual(await d2.page.textContent('#gYearLab'), 'Mood, 2026');
+    assert.strictEqual(await d2.page.getAttribute('#gToday [data-v="1"]', 'aria-pressed'), 'true');
+    assert.match(await gCell(d2.page, '2026-10-14').getAttribute('aria-label'), /Low/);
+    await gCell(d2.page, '2026-10-14').click(); await d2.page.click('#monClear'); await d2.page.click('#monDlg [data-close]');
+    await synced(d2.page);
+    await d1.page.click('#tabWeek'); await reload(d1.page); await gradTab(d1.page);
+    assert.doesNotMatch(await gCell(d1.page, '2026-10-14').getAttribute('aria-label'), /Low/);
+    await d1.page.click('#tabWeek'); await d2.page.click('#tabWeek');
+  });
+
+  await r.step('Gradients: without the database table, day colours stay on the device and the rest still syncs', async () => {
+    be.setNoMarks(true);
+    await gradTab(d1.page);
+    await gCell(d1.page, '2026-10-15').click(); await d1.page.click('#monPick [data-v="0"]'); await d1.page.click('#monDlg [data-close]');
+    await synced(d1.page);
+    assert.match(await d1.page.textContent('#gBody'), /Saved on this device only/);
+    await d1.page.click('#tabWeek');
+    const before = Object.values(be.db.placements).length;
+    await addTile(d1.page, 'Pilates', TODAY_IDX); await synced(d1.page);
+    assert.strictEqual(Object.values(be.db.placements).length, before + 1, 'tiles still sync');
+    assert.ok(!Object.values(be.db.marks).some(x => x.day === '2026-10-15'));
+    // Once the table exists, the waiting day goes up on the next sync.
+    be.setNoMarks(false);
+    await reload(d1.page);
+    assert.ok(Object.values(be.db.marks).some(x => x.day === '2026-10-15' && x.value === 0 && !x.deleted));
+    await gradTab(d1.page);
+    assert.doesNotMatch(await d1.page.textContent('#gBody'), /Saved on this device only/);
+    await d1.page.click('#tabWeek');
+  });
+
   await r.step('signing out clears the board; someone else gets their own', async () => {
     await d2.page.click('#setBtn');
     await d2.page.click('#acctBtn'); await d2.page.click('#acctBtn');
@@ -175,6 +218,9 @@ module.exports = async function run() {
     await synced(d2.page);
     assert.deepStrictEqual(await chips(d2.page), []);
     assert.ok(Object.values(be.db.placements).every(x => x.user_id === 'uid-dani@example.com'), 'Sam has no rows yet');
+    await gradTab(d2.page);
+    assert.match(await d2.page.textContent('#gBody'), /Give each day a colour/, 'no trackers from the last person');
+    await d2.page.click('#tabWeek');
   });
 
   await r.step('no page errors on any device', async () => {

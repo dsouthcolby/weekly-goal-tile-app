@@ -32,6 +32,21 @@ create table if not exists public.placements (
 alter table public.placements add column if not exists kind text not null default 'tile' check (kind in ('tile', 'buy'));
 create index if not exists placements_user_synced on public.placements (user_id, synced_at);
 
+-- Gradients: one row per tracker per day, holding the number of that day's colour in the tracker's
+-- legend (the trackers themselves are in libraries.data). Clearing a day sets deleted = true.
+create table if not exists public.marks (
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  id         text not null,                      -- tracker id + '_' + day
+  grad_id    text not null,
+  day        date not null,
+  value      smallint not null default 0 check (value between 0 and 19),
+  deleted    boolean not null default false,
+  updated_at bigint not null default 0,
+  synced_at  timestamptz not null default now(),
+  primary key (user_id, id)
+);
+create index if not exists marks_user_synced on public.marks (user_id, synced_at);
+
 -- When two devices save the same record, keep the newer edit. Also stamp the server time,
 -- which the app uses to fetch only what changed since it last synced.
 create or replace function public.tile_week_keep_newer()
@@ -56,9 +71,14 @@ drop trigger if exists keep_newer on public.placements;
 create trigger keep_newer before insert or update on public.placements
   for each row execute function public.tile_week_keep_newer();
 
+drop trigger if exists keep_newer on public.marks;
+create trigger keep_newer before insert or update on public.marks
+  for each row execute function public.tile_week_keep_newer();
+
 -- Access rules: a signed-in person can read and write only their own rows.
 alter table public.libraries enable row level security;
 alter table public.placements enable row level security;
+alter table public.marks enable row level security;
 
 drop policy if exists "own rows" on public.libraries;
 create policy "own rows" on public.libraries
@@ -72,5 +92,11 @@ create policy "own rows" on public.placements
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
-revoke all on public.libraries, public.placements from anon;
-grant select, insert, update on public.libraries, public.placements to authenticated;
+drop policy if exists "own rows" on public.marks;
+create policy "own rows" on public.marks
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke all on public.libraries, public.placements, public.marks from anon;
+grant select, insert, update on public.libraries, public.placements, public.marks to authenticated;

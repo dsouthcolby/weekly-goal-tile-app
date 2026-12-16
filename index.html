@@ -508,13 +508,77 @@ html[data-look="classic"] .auth{background:#E6EEF2}
 html[data-look="classic"] .auth-card{border:0;border-radius:0;background:#EDEDED;box-shadow:inset -1px -1px #9a9a9a,inset 1px 1px #fff,0 0 0 1px #c8c8c8;padding:2px 16px 18px}
 html[data-look="classic"] .auth-card h1{margin:0 -14px 4px;padding:2px 6px;background:linear-gradient(90deg,#B9D5F2,#E2EEF9);color:#000080;font:700 15px Tahoma, Verdana, "Segoe UI", sans-serif;letter-spacing:0}
 /* Wide screens: bars edge to edge, everything inside lined up with the content */
-html[data-look="classic"] .top,html[data-look="classic"] .weeknav{margin-inline:calc(50% - 50vw);padding-inline:max(10px,calc(50vw - 50%))}
+html[data-look="classic"] .top,html[data-look="classic"] .weeknav,html[data-look="classic"] .tabs{margin-inline:calc(50% - 50vw);padding-inline:max(10px,calc(50vw - 50%))}
 html[data-look="classic"] .tray-in{max-width:none}
 html[data-look="classic"] .tray-head,html[data-look="classic"] .tiles{max-width:1120px;width:100%;margin-inline:auto}
 html[data-look="classic"] .tray-min{flex:none;margin-left:6px;text-decoration:none}
 html[data-look="classic"] .day-min-btn{flex:none;margin-left:6px;text-decoration:none}
 html[data-look="classic"] .tray-min .txt,html[data-look="classic"] .day-min-btn .txt{display:none}
 html[data-look="classic"] .day-min-btn{margin:0 0 0 6px;opacity:1}
+/* ---------- Tabs: Week and Gradients ---------- */
+.tabs{display:flex;align-items:flex-end;gap:2px;margin:6px -16px 0;padding:0 8px;box-shadow:inset 0 -1px #808080}
+.tab{position:relative;top:1px;border:0;border-radius:0;padding:5px 16px 4px;background:#E2E2E2;color:#000;font:13px Tahoma, Verdana, "Segoe UI", sans-serif;box-shadow:inset 1px 1px #fff,inset -1px 0 #808080}
+.tab[aria-selected="true"]{z-index:1;padding:6px 18px 6px;background:#EDEDED;font-weight:700;box-shadow:inset 1px 1px #fff,inset -1px 0 #808080,0 1px #EDEDED}
+.tab:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+html[data-tab="grad"] :is(.weeknav,#bank,#dueline,#days,#tray,#mini,#restChip){display:none!important}
+html[data-tab="grad"] .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+html[data-tab="grad"] .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+/* ---------- Gradients: one colour per day for a whole year ---------- */
+.gwin{max-width:520px;margin:12px auto 0;background:#EDEDED;box-shadow:inset -1px -1px #9a9a9a,inset 1px 1px #fff,0 0 0 1px #c8c8c8;padding:2px 2px 10px}
+.gtitle{display:flex;align-items:center;justify-content:space-between;min-height:20px;padding:1px 3px 1px 5px;background:linear-gradient(90deg,#B9D5F2,#E2EEF9);color:#000080;font:700 13px Tahoma, Verdana, "Segoe UI", sans-serif}
+.gyn{display:flex;gap:2px}
+.gnav{width:24px;height:20px;border:0;border-radius:0;padding:0;background:#EDEDED;color:#000;font:700 14px/1 Tahoma, Verdana, "Segoe UI", sans-serif;box-shadow:inset -1px -1px #9a9a9a,inset 1px 1px #fff}
+.gnav:disabled{color:#a0a0a0;cursor:default}
+.gbody{display:grid;gap:8px;padding:8px 8px 0}
+.gbar{display:flex;gap:6px;align-items:center}
+.gsel{position:relative;flex:1;min-width:0}
+.gsel select{width:100%;height:32px;padding:4px 26px 4px 6px;font-size:16px;-webkit-appearance:none;appearance:none}
+.gsel::after{content:"\25BE";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+.gbar .btn{flex:none;padding:6px 10px;min-height:32px}
+.glab{font:700 12px Tahoma, Verdana, "Segoe UI", sans-serif;color:#000}
+.gpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:4px}
+.gpick button{min-height:40px;border:0;border-radius:0;padding:4px 3px;font:12px/1.2 Tahoma, Verdana, "Segoe UI", sans-serif;color:#000;box-shadow:inset -1px -1px rgba(0,0,0,.4),inset 1px 1px rgba(255,255,255,.6);overflow-wrap:anywhere}
+.gpick button.ink{color:#fff}
+.gpick button[aria-pressed="true"]{font-weight:700;outline:2px solid #000;outline-offset:1px}
+.gpick button:disabled{opacity:.45;cursor:default}
+.ygrid{display:grid;grid-template-columns:16px repeat(12,minmax(0,1fr));gap:2px;font:9px/1 Tahoma, Verdana, "Segoe UI", sans-serif;color:#404040}
+.ygrid .mh{text-align:center;font:700 10px/1.4 Tahoma, Verdana, "Segoe UI", sans-serif;color:#000080}
+.ygrid .dn{display:flex;align-items:center;justify-content:flex-end;padding-right:2px}
+.gc{display:block;aspect-ratio:1;min-width:0;border:0;border-radius:0;padding:0;background:#fff;box-shadow:inset 0 0 0 1px #c8c8c8}
+.gc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.gc.fut{background:#F4F4F4;box-shadow:inset 0 0 0 1px #dedede;cursor:default}
+.gc.today{outline:2px solid #000;outline-offset:0;position:relative;z-index:1}
+.gc.none{visibility:hidden}
+.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font:11px Tahoma, Verdana, "Segoe UI", sans-serif;color:#000}
+.gleg span{display:inline-flex;align-items:center;gap:4px}
+.gleg i{width:12px;height:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.gleg b{font-weight:400;color:#404040}
+.gempty{display:grid;gap:10px;justify-items:start;padding:8px 2px;font-size:13px}
+.gnote{font-size:11.5px;color:#404040;margin:0}
+/* The month, zoomed in: big days to tap */
+#monDlg .sheet{gap:10px}
+.monhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mgrid .wd{text-align:center;font:700 11px Tahoma, Verdana, "Segoe UI", sans-serif;color:#000080}
+.mc{position:relative;height:44px;border:0;border-radius:0;padding:3px 4px;background:#fff;color:#000;text-align:left;vertical-align:top;font:12px/1 Tahoma, Verdana, "Segoe UI", sans-serif;box-shadow:inset 0 0 0 1px #c8c8c8;display:flex;align-items:flex-start}
+.mc.ink{color:#fff}
+.mc.fut{background:#F4F4F4;color:#a0a0a0;cursor:default}
+.mc.today{box-shadow:inset 0 0 0 2px #000}
+.mc[aria-pressed="true"]{outline:3px dashed #000080;outline-offset:-3px}
+.mc.blank{visibility:hidden}
+.gday{font:700 13px Tahoma, Verdana, "Segoe UI", sans-serif}
+/* Tracker editor: preset colour sets and the legend */
+.gpals{display:grid;gap:4px}
+.gpal{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 8px;background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;font-size:13px;cursor:pointer}
+html[data-look="classic"] .gpal input{flex:none;width:16px;height:16px;margin:0;padding:0;box-shadow:none;background:none;-webkit-appearance:radio;appearance:auto;accent-color:#000080}
+.gpal .pn{flex:1;min-width:0}
+.gpal .sw{display:flex;flex:none}
+.gpal .sw i{width:18px;height:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.gpal:has(input:checked){outline:2px solid #000080;outline-offset:-1px}
+.glabels{display:grid;gap:4px}
+.glrow{display:flex;gap:6px;align-items:center}
+.glrow i{flex:none;width:22px;height:30px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.glrow input{flex:1;min-width:0;height:32px;padding:4px 6px;font-size:16px}
 </style>
 <script>
 // The claude.ai artifact keeps only the marked parts of this page, not the <html> tag, so set the look here too.
@@ -536,6 +600,11 @@ document.documentElement.dataset.look = 'classic';
       <button class="hicon" id="histBtn" type="button" aria-label="History" title="History"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
       <button class="hicon" id="setBtn" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.88 9.87 L21.41 10.09 L21.41 13.91 L18.88 14.13 L18.37 15.36 L20.00 17.30 L17.30 20.00 L15.36 18.37 L14.13 18.88 L13.91 21.41 L10.09 21.41 L9.87 18.88 L8.64 18.37 L6.70 20.00 L4.00 17.30 L5.63 15.36 L5.12 14.13 L2.59 13.91 L2.59 10.09 L5.12 9.87 L5.63 8.64 L4.00 6.70 L6.70 4.00 L8.64 5.63 L9.87 5.12 L10.09 2.59 L13.91 2.59 L14.13 5.12 L15.36 5.63 L17.30 4.00 L20.00 6.70 L18.37 8.64 Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" id="tabWeek" type="button" role="tab" aria-selected="true" data-tab="week">Week</button>
+    <button class="tab" id="tabGrad" type="button" role="tab" aria-selected="false" data-tab="grad">Gradients</button>
   </div>
 
   <div class="weeknav">
@@ -565,6 +634,11 @@ document.documentElement.dataset.look = 'classic';
 
   <div class="dueline" id="dueline" hidden></div>
   <div class="days" id="days"></div>
+
+  <section class="gwin" id="grad" aria-label="Gradients" hidden>
+    <div class="gtitle"><span id="gYearLab">2026</span><span class="gyn"><button class="gnav" id="gPrevY" type="button" aria-label="Previous year">‹</button><button class="gnav" id="gNextY" type="button" aria-label="Next year">›</button></span></div>
+    <div class="gbody" id="gBody"></div>
+  </section>
 </div>
 <div class="mini" id="mini" aria-hidden="true" inert>
   <div class="mini-in">
@@ -659,6 +733,36 @@ document.documentElement.dataset.look = 'classic';
   </form>
 </dialog>
 
+<dialog id="monDlg">
+  <div class="sheet" id="monSheet">
+    <h2 class="monhead"><span id="monTitle"></span><span class="gyn"><button class="gnav" id="monPrev" type="button" aria-label="Previous month">‹</button><button class="gnav" id="monNext" type="button" aria-label="Next month">›</button></span></h2>
+    <div class="mgrid" id="monGrid"></div>
+    <div class="gday" id="monDay"></div>
+    <div class="gpick" id="monPick"></div>
+    <div class="actions">
+      <button class="btn" id="monClear" type="button">Clear</button>
+      <div class="right"><button class="btn primary" type="button" data-close>Done</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="gradDlg">
+  <form class="sheet" id="gradForm" method="dialog">
+    <h2 id="gradTitle">New tracker</h2>
+    <div class="field"><label for="gName">Name</label><input id="gName" maxlength="30" placeholder="e.g. Mood" required autocomplete="off"></div>
+    <div class="field"><span class="lab" id="gPalLab">Colours</span><div class="gpals" id="gPals" role="radiogroup" aria-labelledby="gPalLab"></div></div>
+    <div class="field"><span class="lab">Legend</span><div class="glabels" id="gLabels"></div>
+      <span class="help" id="gPalNote" hidden>Days logged with a colour this set doesn’t have are hidden, not deleted.</span></div>
+    <div class="actions">
+      <button class="btn danger" id="gDel" type="button">Delete</button>
+      <div class="right">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="repDlg">
   <div class="sheet">
     <h2 class="sethead"><span>Report</span><button class="btn" type="button" data-close>Done</button></h2>
@@ -717,6 +821,7 @@ const CLOUD = !IN_CLAUDE && !!(SUPABASE_URL && SUPABASE_KEY);
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DAYS_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const $ = s => document.querySelector(s);
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -766,10 +871,11 @@ function normLib(l) {
   out.rest = Array.isArray(l.rest) ? l.rest.filter(r => r && day(r.from)).map(r => ({ from: r.from, to: day(r.to) ? r.to : '' })).slice(-60) : [];
   out.dayTarget = Math.max(0, Number(out.dayTarget) || 0);
   out.dayMax = Math.max(0, Number(out.dayMax) || 0);
+  out.grads = Array.isArray(l.grads) ? l.grads.filter(g => g && g.id).map(normGrad).slice(0, 30) : [];
   out.updatedAt = Number(l.updatedAt) || 0;
   return out;
 }
-const body = l => ({ tiles: l.tiles, rewards: l.rewards, weekStart: l.weekStart, limit: l.limit, sort: l.sort, dayTarget: l.dayTarget, dayMax: l.dayMax, look: l.look, foldPast: l.foldPast, rest: l.rest });
+const body = l => ({ tiles: l.tiles, rewards: l.rewards, weekStart: l.weekStart, limit: l.limit, sort: l.sort, dayTarget: l.dayTarget, dayMax: l.dayMax, look: l.look, foldPast: l.foldPast, rest: l.rest, grads: l.grads });
 const libBody = () => body(lib);
 
 // One record per tile placed on a day, or per treat bought (kind 'buy', tileId = the treat's id).
@@ -780,6 +886,36 @@ const np = x => ({
   deleted: !!x.deleted, createdAt: Number(x.createdAt) || 0, updatedAt: Number(x.updatedAt) || 0,
 });
 const sameP = (a, b) => JSON.stringify(np(a)) === JSON.stringify(np(b));
+
+// Gradients: trackers that give each day one colour. The trackers (name, colour set, legend) live in
+// the library; each day's colour is its own record, so two devices logging different days never clash.
+const GPALS = {
+  mood:    { name: 'Mood scale',    colors: ['#5FAF5F', '#A9D78A', '#F2E28A', '#F0A868', '#D9534F'], labels: ['Great', 'Good', 'Okay', 'Low', 'Bad'] },
+  yesno:   { name: 'Yes / no',      colors: ['#2E5FC4', '#C8C8C8'], labels: ['Yes', 'No'] },
+  traffic: { name: 'Traffic light', colors: ['#5FAF5F', '#F2D45C', '#D9534F'], labels: ['Good', 'Okay', 'Bad'] },
+  blues:   { name: 'Blues',         colors: ['#D6E4F7', '#9DBDEB', '#6F9BE0', '#3A6ED6', '#000080'], labels: ['A little', 'Some', 'Medium', 'A lot', 'Loads'] },
+  pastels: { name: 'Pastels',       colors: ['#F7C6D9', '#C9C4F0', '#BFE6DD', '#FCE3A6', '#A9CBEF', '#E3CDB8'], labels: ['One', 'Two', 'Three', 'Four', 'Five', 'Six'] },
+  energy:  { name: 'Energy',        colors: ['#FFF4B5', '#FFD36B', '#FF9F45', '#E8622C'], labels: ['Low', 'Some', 'Good', 'High'] },
+};
+// White text on the darker colours. Relative luminance as in WCAG 2: below 0.18, white reads better than black.
+const darkInk = hex => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18;
+};
+function normGrad(g) {
+  const pal = GPALS[g && g.pal] ? g.pal : 'mood', n = GPALS[pal].colors.length;
+  const labels = Array.from({ length: n }, (_, i) => {
+    const s = Array.isArray(g.labels) && typeof g.labels[i] === 'string' ? g.labels[i].trim().slice(0, 24) : '';
+    return s || GPALS[pal].labels[i];
+  });
+  return { id: String(g.id), name: String(g.name || 'Tracker').trim().slice(0, 30) || 'Tracker', pal, labels };
+}
+// One day's colour in one tracker. v is the legend entry's number; clearing a day marks it deleted.
+const markId = (grad, date) => grad + '_' + date;
+const nm = x => ({
+  id: String(x.id), grad: String(x.grad || ''), date: String(x.date || ''), v: Math.max(0, Number(x.v) | 0),
+  deleted: !!x.deleted, updatedAt: Number(x.updatedAt) || 0,
+});
 
 /* ---------- this device's copy: always saved first, synced when possible ---------- */
 const LS = {
@@ -793,10 +929,14 @@ let lib = LS.get('lib') ? normLib(LS.get('lib')) : freshLib();
 // Records saved by earlier versions can lack newer fields (e.g. "kind", added with the treat
 // menu). Normalize every record on load so each one has every field.
 let P = Object.fromEntries(Object.entries(LS.get('places') || {}).map(([id, r]) => [id, np({ ...r, id })]));
+let G = Object.fromEntries(Object.entries(LS.get('marks') || {}).map(([id, r]) => [id, nm({ ...r, id })]));
 let dirty = LS.get('dirty') || { lib: false, p: {} };
+dirty.m = dirty.m || {};
 let acct = LS.get('acct') || '';
-function persist() { LS.set('lib', lib); LS.set('places', P); LS.set('dirty', dirty); LS.set('acct', acct); }
-const pending = () => Object.keys(dirty.p).length + (dirty.lib ? 1 : 0);
+function persist() { LS.set('lib', lib); LS.set('places', P); LS.set('marks', G); LS.set('dirty', dirty); LS.set('acct', acct); }
+const pending = () => Object.keys(dirty.p).length + (marksOff ? 0 : Object.keys(dirty.m).length) + (dirty.lib ? 1 : 0);
+// True when the database has no table for day colours yet (see supabase/schema.sql): they stay on this device.
+let marksOff = false;
 
 // Boards saved before syncing existed kept whole weeks. Turn each placed tile into its own record.
 function importLegacy(oldLib, weeks) {
@@ -820,12 +960,12 @@ if (!LS.get('legacyDone')) {
 
 // A different person signing in on this device starts from a clean board.
 function useAccount(id) {
-  if (acct && acct !== id) { lib = freshLib(); P = {}; dirty = { lib: false, p: {} }; LS.del('cursor'); }
+  if (acct && acct !== id) { lib = freshLib(); P = {}; G = {}; dirty = { lib: false, p: {}, m: {} }; LS.del('cursor'); LS.del('mcursor'); }
   acct = id; persist();
 }
 function resetDevice() {
-  lib = freshLib(); P = {}; dirty = { lib: false, p: {} }; acct = '';
-  LS.del('cursor'); LS.del('email'); persist();
+  lib = freshLib(); P = {}; G = {}; dirty = { lib: false, p: {}, m: {} }; acct = '';
+  LS.del('cursor'); LS.del('mcursor'); LS.del('email'); persist();
 }
 
 // Newer edit wins, record by record. On a tie the synced copy wins so every device agrees.
@@ -836,6 +976,14 @@ function mergePlacement(r) {
   delete dirty.p[r.id];
   if (l && sameP(l, r)) return false;
   P[r.id] = r; return true;
+}
+function mergeMark(r) {
+  r = nm(r);
+  const l = G[r.id];
+  if (l && l.updatedAt > r.updatedAt) { dirty.m[r.id] = 1; return false; }
+  delete dirty.m[r.id];
+  if (l && JSON.stringify(l) === JSON.stringify(r)) return false;
+  G[r.id] = r; return true;
 }
 function mergeLib(r) {
   if (lib.updatedAt > r.updatedAt) { dirty.lib = true; return false; }
@@ -1149,6 +1297,7 @@ function billCelebrate() {
 }
 
 function render() {
+  renderGrad();
   if (!curStart) setCur();
   const items = weekItems(curStart);
   const ws = fromIso(curStart), we = addDays(ws, 6);
@@ -1304,6 +1453,7 @@ async function syncNow() {
   if (!adapter) return;
   if (syncing) { syncAgain = true; return; }
   syncing = true;
+  const wasOff = marksOff;
   if (pending()) setSync('busy');
   try {
     await adapter.push();
@@ -1317,6 +1467,7 @@ async function syncNow() {
     setSync(state);
   } finally {
     syncing = false;
+    if (marksOff !== wasOff) renderGrad();
     if (syncAgain) { syncAgain = false; queueSync(100); }
   }
 }
@@ -1361,7 +1512,7 @@ async function claudeAdapter() {
       importLegacy(l.exists ? l.data() : null, w.docs.map(d => d.data()).filter(x => x && x.start));
     } catch {}
   }
-  const libRef = db.doc(`data/users/${uid}/library`), weeks = libRef.collection('weeks');
+  const libRef = db.doc(`data/users/${uid}/library`), weeks = libRef.collection('weeks'), marks = libRef.collection('marks');
   let readOnly = false;
   const write = p => p.catch(e => { if (e && e.code === 'invalid_argument') readOnly = true; throw e; });
   return {
@@ -1385,6 +1536,15 @@ async function claudeAdapter() {
         // Tiles are never taken out of a week document, so one missing from it was overwritten by
         // another device saving at the same moment. Send it again.
         if (!q.metadata.fromCache) for (const id in P) if (!seen.has(id)) dirty.p[id] = 1;
+        if (ch) { persist(); render(); }
+        if (pending()) queueSync();
+      }, () => setSync('error'));
+      // Day colours: one document per tracker per year.
+      marks.onSnapshot(q => {
+        let ch = false;
+        const seen = new Set();
+        for (const d of q.docs) for (const r of (d.data().items || [])) { seen.add(r.id); ch = mergeMark(r) || ch; }
+        if (!q.metadata.fromCache) for (const id in G) if (!seen.has(id)) dirty.m[id] = 1;
         if (ch) { persist(); render(); }
         if (pending()) queueSync();
       }, () => setSync('error'));
@@ -1413,6 +1573,21 @@ async function claudeAdapter() {
           for (const x of all) ch = mergePlacement(x) || ch;
           if (ch) render();
         }
+        const byDoc = {};
+        for (const id of Object.keys(dirty.m)) { const m = G[id]; if (!m) { delete dirty.m[id]; continue; } (byDoc[m.grad + '-' + m.date.slice(0, 4)] ||= []).push(m); }
+        for (const [key, list] of Object.entries(byDoc)) {
+          const snap = await marks.doc(key).get();
+          const m = {};
+          for (const r of (snap.exists ? snap.data().items || [] : [])) { const x = nm(r); m[x.id] = x; }
+          const sent = {};
+          for (const x of list) { if (!m[x.id] || x.updatedAt >= m[x.id].updatedAt) m[x.id] = x; sent[x.id] = x.updatedAt; }
+          const all = Object.values(m);
+          await write(marks.doc(key).set({ items: all }));
+          for (const id in sent) if (G[id] && G[id].updatedAt === sent[id]) delete dirty.m[id];
+          let ch = false;
+          for (const x of all) ch = mergeMark(x) || ch;
+          if (ch) render();
+        }
       } catch (e) {
         if (readOnly) return;
         throw e;
@@ -1437,6 +1612,43 @@ function supabaseAdapter(uid) {
   const row = x => { const p = np(x); return { user_id: uid, id: p.id, kind: p.kind, week: p.week, day: p.day, tile_id: p.tileId, name: p.name, points: p.points, color: p.color, deleted: p.deleted, created_at: p.createdAt, updated_at: p.updatedAt }; };
   const fromRow = r => np({ id: r.id, kind: r.kind, week: r.week, day: r.day, tileId: r.tile_id, name: r.name, points: r.points, color: r.color, deleted: r.deleted, createdAt: r.created_at, updatedAt: r.updated_at });
   const check = res => { if (res.error) throw syncError(res.error); return res.data; };
+  const mrow = x => { const m = nm(x); return { user_id: uid, id: m.id, grad_id: m.grad, day: m.date, value: m.v, deleted: m.deleted, updated_at: m.updatedAt }; };
+  const fromMrow = r => nm({ id: r.id, grad: r.grad_id, date: r.day, v: r.value, deleted: r.deleted, updatedAt: r.updated_at });
+  // A database set up before Gradients has no "marks" table. Day colours then stay on this device
+  // instead of stopping the rest of the board from syncing.
+  const noTable = res => {
+    const e = res.error; if (!e) return false;
+    const msg = String(e.message || '');
+    if (e.code === 'PGRST205' || e.code === '42P01' || (/marks/.test(msg) && /schema cache|does not exist/.test(msg))) { marksOff = true; return true; }
+    return false;
+  };
+  async function pushMarks() {
+    const ids = Object.keys(dirty.m).filter(id => G[id] || !delete dirty.m[id]);
+    for (let i = 0; i < ids.length; i += 500) {
+      const batch = ids.slice(i, i + 500).map(id => G[id]);
+      const sent = batch.map(m => m.updatedAt);
+      const res = await sb.from('marks').upsert(batch.map(mrow), { onConflict: 'user_id,id' });
+      if (noTable(res)) return;
+      check(res);
+      batch.forEach((m, j) => { if (G[m.id] && G[m.id].updatedAt === sent[j]) delete dirty.m[m.id]; });
+    }
+  }
+  async function pullMarks() {
+    let ch = false;
+    const since = LS.get('mcursor');
+    const from = new Date(since ? Date.parse(since) - 60000 : 0).toISOString();
+    let max = since ? Date.parse(since) : 0;
+    for (let off = 0; ; off += 1000) {
+      const res = await sb.from('marks').select('*').eq('user_id', uid).gt('synced_at', from).order('synced_at').order('id').range(off, off + 999);
+      if (noTable(res)) return false;
+      marksOff = false;
+      const rows = check(res);
+      for (const r of rows) { ch = mergeMark(fromMrow(r)) || ch; max = Math.max(max, Date.parse(r.synced_at) || 0); }
+      if (rows.length < 1000) break;
+    }
+    if (max) LS.set('mcursor', new Date(max).toISOString());
+    return ch;
+  }
   async function session() {
     if (navigator.onLine === false) throw Object.assign(new Error('offline'), { offline: true });
     const { data, error } = await sb.auth.getSession();
@@ -1459,6 +1671,7 @@ function supabaseAdapter(uid) {
         check(await sb.from('placements').upsert(batch.map(row), { onConflict: 'user_id,id' }));
         batch.forEach((p, j) => { if (P[p.id] && P[p.id].updatedAt === sent[j]) delete dirty.p[p.id]; });
       }
+      await pushMarks();
     },
     async pull() {
       let ch = false;
@@ -1476,6 +1689,7 @@ function supabaseAdapter(uid) {
       }
       if (max) LS.set('cursor', new Date(max).toISOString());
       if (alignWeeks()) ch = true;
+      if (await pullMarks()) ch = true;
       if (ch) render();
       if (pending()) queueSync();
     },
@@ -2038,6 +2252,157 @@ $('#repView').addEventListener('change', () => {
 });
 $('#repBtn').onclick = () => { renderReport(); $('#repDlg').showModal(); };
 
+/* ---------- Gradients: a year of days, one colour each ---------- */
+// Which view this device shows. Kept per device: it isn't a setting.
+let tab = LS.get('tab') === 'grad' ? 'grad' : 'week';
+let gSel = LS.get('gsel') || '', gYear = new Date().getFullYear();
+const curGrad = () => lib.grads.find(g => g.id === gSel) || lib.grads[0] || null;
+const todayIso = () => iso(new Date());
+const markOf = (g, date) => { const m = G[markId(g.id, date)]; return m && !m.deleted && m.v < g.labels.length ? m.v : -1; };
+const longDay = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+function setMark(g, date, v) {
+  if (date > todayIso()) return;
+  const id = markId(g.id, date), old = G[id];
+  const updatedAt = Math.max(Date.now(), old ? old.updatedAt + 1 : 0);
+  G[id] = nm({ id, grad: g.id, date, v: v < 0 ? (old ? old.v : 0) : v, deleted: v < 0, updatedAt });
+  dirty.m[id] = 1;
+  persist(); renderGrad(); if ($('#monDlg').open) renderMonth(); renderSync(); queueSync();
+}
+function showTab(k) {
+  tab = k; LS.set('tab', k);
+  document.documentElement.dataset.tab = k;
+  for (const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected', String(b.dataset.tab === k));
+  $('#grad').hidden = k !== 'grad';
+  if (k === 'grad') renderGrad();
+  else render();
+  window.scrollTo(0, 0);
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b && b.dataset.tab !== tab) showTab(b.dataset.tab); });
+// Buttons for each legend entry, the chosen one pressed.
+const pickHtml = (g, v, off) => g.labels.map((l, i) => {
+  const c = GPALS[g.pal].colors[i];
+  return `<button type="button" data-v="${i}" class="${darkInk(c) ? 'ink' : ''}" style="background:${c}" aria-pressed="${v === i}"${off ? ' disabled' : ''}>${esc(l)}</button>`;
+}).join('');
+function renderGrad() {
+  if (tab !== 'grad') return;
+  const g = curGrad(), thisYear = new Date().getFullYear(), today = todayIso();
+  $('#gYearLab').textContent = g ? `${g.name}, ${gYear}` : 'Gradients';
+  $('#gPrevY').disabled = !g; $('#gNextY').disabled = !g || gYear >= thisYear;
+  if (!g) {
+    $('#gBody').innerHTML = `<div class="gempty"><p class="gnote">Give each day a colour, like your mood or hair wash days, and watch a pattern build over the year.</p><button class="btn primary" type="button" data-gact="new">New tracker</button></div>`;
+    return;
+  }
+  const colors = GPALS[g.pal].colors, now = new Date();
+  let h = `<div class="gbar"><div class="gsel"><select id="gPick" aria-label="Tracker">${lib.grads.map(x => `<option value="${esc(x.id)}"${x.id === g.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`
+    + `<button class="btn" type="button" data-gact="edit">Edit</button><button class="btn" type="button" data-gact="new">+ New</button></div>`
+    + `<div class="glab">Today, ${longDay(now)}</div><div class="gpick" id="gToday">${pickHtml(g, markOf(g, today))}</div>`
+    + `<div class="ygrid" id="gGrid"><span></span>${MONTHS.map(m => `<span class="mh">${m[0]}</span>`).join('')}`;
+  const counts = colors.map(() => 0);
+  for (let d = 1; d <= 31; d++) {
+    h += `<span class="dn">${d}</span>`;
+    for (let m = 0; m < 12; m++) {
+      const date = new Date(gYear, m, d);
+      if (date.getMonth() !== m) { h += '<i class="gc none"></i>'; continue; }
+      const ds = iso(date), v = markOf(g, ds), fut = ds > today;
+      if (v >= 0) counts[v]++;
+      const cls = 'gc' + (v >= 0 ? ' on' : '') + (fut ? ' fut' : '') + (ds === today ? ' today' : '');
+      h += `<button type="button" class="${cls}" data-d="${ds}"${v >= 0 ? ` style="background:${colors[v]}"` : ''} aria-label="${d} ${MONTHS[m]}${v >= 0 ? ': ' + esc(g.labels[v]) : ''}"${fut ? ' disabled' : ''}></button>`;
+    }
+  }
+  h += `</div><div class="gleg">${g.labels.map((l, i) => `<span><i style="background:${colors[i]}"></i>${esc(l)} <b>${counts[i]}</b></span>`).join('')}</div>`
+    + `<p class="gnote">Tap a day to zoom in and change it.${marksOff ? ' Saved on this device only until the database is updated.' : ''}</p>`;
+  $('#gBody').innerHTML = h;
+}
+$('#gBody').addEventListener('change', e => { if (e.target.id === 'gPick') { gSel = e.target.value; LS.set('gsel', gSel); renderGrad(); } });
+$('#gBody').addEventListener('click', e => {
+  const g = curGrad();
+  const act = e.target.closest('[data-gact]');
+  if (act) { openGradEditor(act.dataset.gact === 'edit' ? g : null); return; }
+  const pick = e.target.closest('#gToday [data-v]');
+  if (pick && g) { const v = +pick.dataset.v; setMark(g, todayIso(), markOf(g, todayIso()) === v ? -1 : v); return; }
+  const cell = e.target.closest('.gc[data-d]');
+  if (cell && g && !cell.disabled) openMonth(cell.dataset.d);
+});
+$('#gPrevY').onclick = () => { gYear--; renderGrad(); };
+$('#gNextY').onclick = () => { if (gYear < new Date().getFullYear()) { gYear++; renderGrad(); } };
+
+// The month, zoomed in, with the tapped day chosen.
+let mMonth = null, mSel = '';
+function openMonth(date) {
+  const d = fromIso(date); mMonth = new Date(d.getFullYear(), d.getMonth(), 1); mSel = date;
+  renderMonth(); $('#monDlg').showModal();
+}
+function renderMonth() {
+  const g = curGrad(); if (!g || !mMonth) return;
+  const colors = GPALS[g.pal].colors, today = todayIso(), y = mMonth.getFullYear(), mo = mMonth.getMonth();
+  $('#monTitle').textContent = `${g.name}, ${MONTHS_FULL[mo]} ${y}`;
+  $('#monNext').disabled = iso(new Date(y, mo + 1, 1)) > today;
+  const lead = (mMonth.getDay() - lib.weekStart + 7) % 7, days = new Date(y, mo + 1, 0).getDate();
+  let h = Array.from({ length: 7 }, (_, i) => `<span class="wd">${DAYS[(lib.weekStart + i) % 7][0]}</span>`).join('');
+  for (let i = 0; i < lead; i++) h += '<span class="mc blank"></span>';
+  for (let d = 1; d <= days; d++) {
+    const ds = iso(new Date(y, mo, d)), v = markOf(g, ds), fut = ds > today;
+    const cls = 'mc' + (v >= 0 && darkInk(colors[v]) ? ' ink' : '') + (fut ? ' fut' : '') + (ds === today ? ' today' : '');
+    h += `<button type="button" class="${cls}" data-d="${ds}" aria-pressed="${ds === mSel}"${v >= 0 ? ` style="background:${colors[v]}"` : ''} aria-label="${d} ${MONTHS[mo]}${v >= 0 ? ': ' + esc(g.labels[v]) : ''}"${fut ? ' disabled' : ''}>${d}</button>`;
+  }
+  $('#monGrid').innerHTML = h;
+  const sel = mSel && fromIso(mSel).getMonth() === mo && fromIso(mSel).getFullYear() === y && mSel <= today ? mSel : '';
+  $('#monDay').textContent = sel ? longDay(fromIso(sel)) : 'Pick a day';
+  $('#monPick').innerHTML = pickHtml(g, sel ? markOf(g, sel) : -1, !sel);
+  $('#monClear').disabled = !sel || markOf(g, sel) < 0;
+}
+$('#monGrid').addEventListener('click', e => { const c = e.target.closest('.mc[data-d]'); if (c && !c.disabled) { mSel = c.dataset.d; renderMonth(); } });
+$('#monPick').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'), g = curGrad(); if (!b || !g || !mSel) return;
+  const v = +b.dataset.v; setMark(g, mSel, markOf(g, mSel) === v ? -1 : v);
+});
+$('#monClear').onclick = () => { const g = curGrad(); if (g && mSel) setMark(g, mSel, -1); };
+$('#monPrev').onclick = () => { mMonth = new Date(mMonth.getFullYear(), mMonth.getMonth() - 1, 1); renderMonth(); };
+$('#monNext').onclick = () => { if (!$('#monNext').disabled) { mMonth = new Date(mMonth.getFullYear(), mMonth.getMonth() + 1, 1); renderMonth(); } };
+
+// New or edit a tracker: a name, one of the preset colour sets, and a label for each colour.
+let gEditing = null, gPal = 'mood', gLabels = [], gDelArmed = false;
+function renderGradForm() {
+  $('#gPals').innerHTML = Object.entries(GPALS).map(([k, p]) => `<label class="gpal"><input type="radio" name="gpal" value="${k}"${k === gPal ? ' checked' : ''}><span class="pn">${p.name}</span><span class="sw" aria-hidden="true">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</span></label>`).join('');
+  const p = GPALS[gPal];
+  $('#gLabels').innerHTML = p.colors.map((c, i) => `<div class="glrow"><i style="background:${c}" aria-hidden="true"></i><input maxlength="24" data-i="${i}" aria-label="Label for colour ${i + 1}" value="${esc(gLabels[i] || p.labels[i])}"></div>`).join('');
+  // Moving an existing tracker to a smaller set hides days logged with the colours it drops.
+  $('#gPalNote').hidden = !(gEditing && p.colors.length < GPALS[gEditing.pal].colors.length);
+}
+function openGradEditor(g) {
+  gEditing = g; gPal = g ? g.pal : 'mood'; gLabels = g ? [...g.labels] : []; gDelArmed = false;
+  $('#gradTitle').textContent = g ? 'Edit tracker' : 'New tracker';
+  $('#gName').value = g ? g.name : '';
+  $('#gDel').hidden = !g; $('#gDel').textContent = 'Delete';
+  renderGradForm();
+  $('#gradDlg').showModal();
+}
+$('#gPals').addEventListener('change', e => {
+  if (e.target.name !== 'gpal') return;
+  // Keep labels you typed; ones still at the old set's defaults switch to the new set's.
+  const old = GPALS[gPal];
+  gLabels = [...$('#gLabels').querySelectorAll('input')].map((x, i) => x.value.trim() === old.labels[i] ? '' : x.value.trim());
+  gPal = e.target.value; renderGradForm();
+});
+$('#gLabels').addEventListener('input', e => { if (e.target.dataset.i != null) gLabels[+e.target.dataset.i] = e.target.value; });
+$('#gradForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#gName').value.trim(); if (!name) return;
+  const labels = [...$('#gLabels').querySelectorAll('input')].map(x => x.value);
+  const g = normGrad({ id: gEditing ? gEditing.id : rid(), name, pal: gPal, labels });
+  lib = { ...lib, grads: gEditing ? lib.grads.map(x => x.id === g.id ? g : x) : [...lib.grads, g] };
+  gSel = g.id; LS.set('gsel', gSel);
+  $('#gradDlg').close(); saveLib(); renderGrad(); toast(gEditing ? 'Saved' : `${g.name} added`);
+});
+$('#gDel').onclick = () => {
+  if (!gEditing) return;
+  if (!gDelArmed) { gDelArmed = true; $('#gDel').textContent = 'Tap again to delete'; return; }
+  const id = gEditing.id, now = Date.now();
+  lib = { ...lib, grads: lib.grads.filter(x => x.id !== id) };
+  for (const m of Object.values(G)) if (m.grad === id && !m.deleted) { G[m.id] = { ...m, deleted: true, updatedAt: Math.max(now, m.updatedAt + 1) }; dirty.m[m.id] = 1; }
+  $('#gradDlg').close(); saveLib(); renderGrad(); toast(`${gEditing.name} deleted`);
+};
+
 /* ---------- layout: page padding follows the tray's height ---------- */
 const trayEl = $('#tray');
 const syncTray = () => document.documentElement.style.setProperty('--tray-h', trayEl.offsetHeight + 'px');
@@ -2046,6 +2411,7 @@ if (window.ResizeObserver) new ResizeObserver(syncTray).observe(trayEl); else wi
 /* ---------- boot ---------- */
 alignWeeks();
 setCur(); render();
+if (tab === 'grad') showTab('grad');
 if (IN_CLAUDE) {
   claudeAdapter().then(a => { if (!a) return; adapter = a; a.start(); render(); syncNow(); }).catch(() => {});
 } else {

@@ -4,9 +4,10 @@ Browser tests for the app, run with [Playwright](https://playwright.dev) in head
 They don't touch the real Supabase project.
 
 - `local.test.js`: the board in "this device only" mode. Points, treats, History, targets and
-  late tiles, delays, Rest mode, the goal bar, week start, minimising days, and the look.
+  late tiles, delays, Rest mode, the goal bar, week start, minimising days, the look, and Gradients.
 - `cloud.test.js`: accounts and sync across simulated devices. Sign-up and confirmation, signing in,
-  edits and removals reaching other devices, offline edits, purchases, settings, signing out.
+  edits and removals reaching other devices, offline edits, purchases, settings,
+  Gradients day colours (with and without the `marks` table), signing out.
   Supabase is replaced by `mock-supabase.js` and an in-memory database that keeps the real
   database's rules (newest edit wins, rows are private to each person, no empty columns).
 

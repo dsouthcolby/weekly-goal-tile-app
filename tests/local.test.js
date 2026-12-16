@@ -1,7 +1,7 @@
-// Board, points, treats, targets, delays, Rest mode, the goal bar and the looks, in local mode.
+// Board, points, treats, targets, delays, Rest mode, the goal bar and the look, in local mode.
 // Each test starts a fresh page on the fixed date (Wed 21 Oct 2026; week Sat 17 – Fri 23).
 const assert = require('assert');
-const { TODAY, TODAY_IDX, WEEK, weekOf, iso, addDays, serve, browser, newPage, openLocal, place, buy, lib, balance, addTile, setLook, runner } = require('./lib');
+const { TODAY, TODAY_IDX, WEEK, weekOf, iso, addDays, serve, browser, newPage, openLocal, place, buy, lib, balance, addTile, runner } = require('./lib');
 
 const T = {
   pilates: { id: 'pil', name: 'Pilates', points: 20, color: 0 },
@@ -315,7 +315,7 @@ module.exports = async function run() {
     noErrors(p);
   });
 
-  await r.step('ten tile colours: the four teals can be picked, saved, and are painted in every look', async () => {
+  await r.step('ten tile colours: the four teals can be picked, saved, and are painted', async () => {
     const p = await fresh(board({ tiles: [T.pilates] }));
     await p.click('[data-act="editmode"]'); await p.click('.tile[data-tile="pil"]');
     assert.strictEqual(await p.locator('#swatches .sw').count(), 10);
@@ -323,27 +323,159 @@ module.exports = async function run() {
     await p.click('#tileForm button[type="submit"]'); await p.waitForTimeout(150);
     assert.strictEqual((await libNow(p)).tiles[0].color, 9);
     await p.click('[data-act="editmode"]');
-    for (const k of ['xp', 'classic', 'y2k', 'cobalt']) {
-      await setLook(p, k);
-      const [bg, fg] = await p.$eval('.tile[data-tile="pil"]', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
-      assert.notStrictEqual(bg, 'rgba(0, 0, 0, 0)', `cc9 painted in ${k}`);
-      // The darkest teal takes white text except in Classic, whose teals are lighter.
-      assert.strictEqual(fg === 'rgb(255, 255, 255)', k !== 'classic', `${k} text ${fg} on ${bg}`);
-    }
+    const [bg, fg] = await p.$eval('.tile[data-tile="pil"]', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+    assert.notStrictEqual(bg, 'rgba(0, 0, 0, 0)', 'cc9 painted');
+    // Classic's teals are light, so even the darkest keeps black text.
+    assert.notStrictEqual(fg, 'rgb(255, 255, 255)', `text ${fg} on ${bg}`);
     noErrors(p);
   });
 
-  await r.step('looks: each applies, no animated bubbles anywhere, and old Simple brown/Riviera boards become Cobalt', async () => {
-    const p = await fresh(board({ tiles: [T.pilates] }));
-    for (const k of ['classic', 'y2k', 'cobalt', 'xp']) {
-      await setLook(p, k);
-      assert.strictEqual(await p.evaluate(() => document.documentElement.dataset.look), k);
-      assert.strictEqual(await p.locator('.bub').count(), 0, `no animated bubbles in ${k}`);
-    }
-    for (const old of ['brown', 'riviera']) {
+  await r.step('Windows Classic is the only look: retired looks switch to it and Settings has no picker', async () => {
+    for (const old of ['xp', 'y2k', 'cobalt', 'brown', 'riviera', undefined]) {
       const q = await fresh(board({ tiles: [T.pilates], look: old }));
-      assert.strictEqual(await q.evaluate(() => document.documentElement.dataset.look), 'cobalt', old);
+      assert.strictEqual(await q.evaluate(() => document.documentElement.dataset.look), 'classic', String(old));
+      assert.strictEqual(await q.locator('.bub').count(), 0, 'no animated bubbles');
+      await q.click('#setBtn');
+      assert.strictEqual(await q.locator('#setDlg [data-look]').count(), 0, 'no look picker');
+      await q.click('#setDone');
+      noErrors(q);
     }
+  });
+
+  // Gradients. Today is Wed 21 Oct 2026.
+  const marksNow = p => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('tw2:marks') || '{}')));
+  const cell = (p, d) => p.locator(`#gGrid .gc[data-d="${d}"]`);
+  const cellBg = (p, d) => cell(p, d).evaluate(e => e.style.background);
+  async function newTracker(p, name, pal) {
+    await p.click('[data-gact="new"]');
+    await p.fill('#gName', name);
+    if (pal) await p.check(`#gPals input[value="${pal}"]`);
+    await p.click('#gradForm button[type="submit"]'); await p.waitForTimeout(150);
+  }
+
+  await r.step('Gradients: a tab of its own; make a tracker, log today in one tap, tap again to clear', async () => {
+    const p = await fresh(board({ tiles: [T.pilates] }));
+    await p.click('#tabGrad');
+    assert.ok(await p.isVisible('#grad'));
+    assert.ok(!(await p.isVisible('#days')) && !(await p.isVisible('#tray')) && !(await p.isVisible('#bank')), 'week board hidden');
+    assert.match(await p.textContent('#gBody'), /Give each day a colour/);
+    await newTracker(p, 'Mood');
+    assert.deepStrictEqual((await libNow(p)).grads.map(g => [g.name, g.pal, g.labels.length]), [['Mood', 'mood', 5]]);
+    assert.strictEqual(await p.textContent('#gYearLab'), 'Mood, 2026');
+    await p.click('#gToday [data-v="1"]');
+    let m = await marksNow(p);
+    assert.deepStrictEqual(m.map(x => [x.date, x.v, x.deleted]), [['2026-10-21', 1, false]]);
+    assert.strictEqual(await p.getAttribute('#gToday [data-v="1"]', 'aria-pressed'), 'true');
+    assert.match(await cell(p, '2026-10-21').getAttribute('aria-label'), /21 Oct: Good/);
+    assert.match(await p.textContent('.gleg'), /Good 1/);
+    await p.click('#gToday [data-v="1"]');
+    m = await marksNow(p);
+    assert.ok(m[0].deleted, 'tapping the chosen colour again clears the day');
+    assert.strictEqual(await cellBg(p, '2026-10-21'), '');
+    noErrors(p);
+  });
+
+  await r.step('Gradients: the year grid has square cells, one per real day, and future days are locked', async () => {
+    const p = await fresh(board({ grads: [{ id: 'g1', name: 'Mood', pal: 'mood' }] }));
+    await p.click('#tabGrad');
+    assert.strictEqual(await p.locator('#gGrid .gc[data-d]').count(), 365);
+    const box = await cell(p, '2026-01-01').boundingBox();
+    assert.ok(Math.abs(box.width - box.height) < 0.5 && box.width === 16, `16 px square: ${box.width} x ${box.height}`);
+    assert.ok(await cell(p, '2026-10-22').isDisabled(), 'tomorrow is locked');
+    assert.ok(!(await cell(p, '2026-10-21').isDisabled()));
+    assert.ok(await p.isDisabled('#gNextY'), 'no going past this year');
+    await p.click('#gPrevY');
+    assert.strictEqual(await p.textContent('#gYearLab'), 'Mood, 2025');
+    assert.ok(!(await cell(p, '2025-12-31').isDisabled()));
+    noErrors(p);
+  });
+
+  await r.step('Gradients: tapping a day zooms into its month, where past days can be set and cleared', async () => {
+    const p = await fresh(board({ grads: [{ id: 'g1', name: 'Mood', pal: 'mood' }] }));
+    await p.click('#tabGrad');
+    await cell(p, '2026-10-14').click();
+    assert.ok(await p.isVisible('#monDlg'));
+    assert.strictEqual(await p.textContent('#monTitle'), 'Mood, October 2026');
+    assert.strictEqual(await p.textContent('#monDay'), 'Wed 14 Oct');
+    // Big targets: at least 40 px tall (Apple suggests 44 pt for touch).
+    const big = await p.locator('#monGrid .mc[data-d="2026-10-14"]').boundingBox();
+    assert.ok(big.height >= 40 && big.width >= 40, `${big.width} x ${big.height}`);
+    // The week columns follow "Week starts on" (Saturday here).
+    assert.strictEqual(await p.locator('#monGrid .wd').first().textContent(), 'S');
+    assert.strictEqual(await p.locator('#monGrid .mc.blank').count(), 5, 'Oct 2026 starts on a Thursday');
+    await p.click('#monPick [data-v="3"]');
+    await p.click('#monGrid .mc[data-d="2026-10-13"]');
+    assert.strictEqual(await p.textContent('#monDay'), 'Tue 13 Oct');
+    await p.click('#monPick [data-v="0"]');
+    assert.ok(await p.isDisabled('#monGrid .mc[data-d="2026-10-22"]'), 'future days locked');
+    assert.ok(await p.isDisabled('#monNext'), 'no months after this one');
+    await p.click('#monPrev');
+    assert.strictEqual(await p.textContent('#monTitle'), 'Mood, September 2026');
+    assert.strictEqual(await p.textContent('#monDay'), 'Pick a day');
+    assert.ok(await p.isDisabled('#monPick [data-v="0"]'));
+    await p.click('#monNext');
+    await p.click('#monGrid .mc[data-d="2026-10-13"]'); await p.click('#monClear');
+    await p.click('#monDlg [data-close]');
+    const m = Object.fromEntries((await marksNow(p)).map(x => [x.date, x]));
+    assert.strictEqual(m['2026-10-14'].v, 3); assert.ok(!m['2026-10-14'].deleted);
+    assert.ok(m['2026-10-13'].deleted, 'cleared');
+    assert.match(await cell(p, '2026-10-14').getAttribute('aria-label'), /14 Oct: Low/);
+    assert.notStrictEqual(await cellBg(p, '2026-10-14'), '');
+    noErrors(p);
+  });
+
+  await r.step('Gradients: several trackers, each with its own colours and days; the choice and tab are remembered', async () => {
+    const p = await fresh(board({ grads: [{ id: 'g1', name: 'Mood', pal: 'mood' }] }));
+    await p.click('#tabGrad');
+    await p.click('#gToday [data-v="0"]');
+    await newTracker(p, 'Hair wash', 'yesno');
+    assert.strictEqual(await p.textContent('#gYearLab'), 'Hair wash, 2026');
+    assert.deepStrictEqual(await p.$$eval('#gToday button', b => b.map(x => x.textContent)), ['Yes', 'No']);
+    assert.strictEqual(await p.getAttribute('#gToday [data-v="0"]', 'aria-pressed'), 'false', 'Mood’s day is not Hair’s');
+    await p.click('#gToday [data-v="0"]');
+    // The dark blue "Yes" takes white text.
+    assert.strictEqual(await p.$eval('#gToday [data-v="0"]', e => getComputedStyle(e).color), 'rgb(255, 255, 255)');
+    await p.reload(); await p.waitForSelector('#grad:not([hidden])');
+    assert.strictEqual(await p.textContent('#gYearLab'), 'Hair wash, 2026');
+    await p.selectOption('#gPick', 'g1');
+    assert.strictEqual(await p.getAttribute('#gToday [data-v="0"]', 'aria-pressed'), 'true');
+    assert.strictEqual((await marksNow(p)).filter(x => !x.deleted).length, 2);
+    await p.click('#tabWeek');
+    assert.ok(await p.isVisible('#days'));
+    noErrors(p);
+  });
+
+  await r.step('Gradients: editing renames the legend; a smaller colour set hides days but keeps them; delete asks twice', async () => {
+    const p = await fresh(board({ grads: [{ id: 'g1', name: 'Mood', pal: 'mood' }] }));
+    await p.click('#tabGrad');
+    await cell(p, '2026-10-20').click(); await p.click('#monPick [data-v="4"]'); await p.click('#monDlg [data-close]');
+    await p.click('[data-gact="edit"]');
+    await p.fill('#gLabels input[data-i="0"]', 'Brilliant');
+    await p.check('#gPals input[value="traffic"]');
+    assert.ok(await p.isVisible('#gPalNote'), 'warns that days can be hidden');
+    assert.strictEqual(await p.inputValue('#gLabels input[data-i="0"]'), 'Brilliant', 'typed label kept');
+    assert.strictEqual(await p.inputValue('#gLabels input[data-i="1"]'), 'Okay', 'default label follows the new set');
+    await p.click('#gradForm button[type="submit"]');
+    assert.strictEqual(await cellBg(p, '2026-10-20'), '', 'day logged with colour 5 is hidden');
+    assert.strictEqual((await marksNow(p)).find(x => x.date === '2026-10-20').v, 4, 'but kept');
+    await p.click('[data-gact="edit"]'); await p.check('#gPals input[value="mood"]'); await p.click('#gradForm button[type="submit"]');
+    assert.notStrictEqual(await cellBg(p, '2026-10-20'), '', 'back again');
+    assert.deepStrictEqual((await libNow(p)).grads[0].labels, ['Brilliant', 'Good', 'Okay', 'Low', 'Bad']);
+    await p.click('[data-gact="edit"]'); await p.click('#gDel');
+    assert.ok(await p.isVisible('#gradDlg'), 'first tap only arms');
+    await p.click('#gDel');
+    assert.deepStrictEqual((await libNow(p)).grads, []);
+    assert.ok((await marksNow(p)).every(x => x.deleted), 'its days go too');
+    assert.match(await p.textContent('#gBody'), /Give each day a colour/);
+    noErrors(p);
+  });
+
+  await r.step('Gradients: placing tiles and points are untouched by day colours', async () => {
+    const p = await fresh(board({ tiles: [T.pilates], grads: [{ id: 'g1', name: 'Mood', pal: 'mood' }] }));
+    await p.click('#tabGrad'); await p.click('#gToday [data-v="2"]'); await p.click('#tabWeek');
+    assert.strictEqual(await balance(p), 0);
+    assert.match(await addTile(p, 'Pilates', TODAY_IDX), /\+20/);
+    assert.strictEqual((await placesNow(p)).length, 1);
     noErrors(p);
   });
 

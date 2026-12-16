@@ -9,7 +9,7 @@ The owner chooses designs from images, so show options before building.
 
 ## A screenshot of the app as it is
 
-`node tests/shot.js <look> <out.png> [width]` with `look` one of `xp`, `classic`, `y2k`, `cobalt`.
+`node tests/shot.js <out.png> [width] [grad]` (`grad` shows the Gradients tab). The app has one look, Windows Classic.
 It uses a sample board on the tests' fixed date. Save images in the scratchpad, not the repo.
 
 ## Options before building
